@@ -1,32 +1,57 @@
 # Drum Notation Trainer: technical notes
 
 ## Stack
-- **Vite and TypeScript:** development and build tooling. No UI framework needed.
-- **Three.js:** the drum kit and clicking on it.
-- **VexFlow 5:** an open-source JavaScript library that draws music notation in the browser. It draws the staff, clef and note, layered over the 3D view. Its API differs from older versions, so check that examples are for version 5.
-- **Browser audio:** short recorded drum samples that you have the right to publish.
+- **Vite and TypeScript:** tooling, with explicit type checking before production builds. No UI framework needed.
+- **Three.js:** kit, lighting and hit detection.
+- **VexFlow:** notation as an SVG overlay. Use examples matching the installed API.
+- **Web Audio API:** recorded drum samples licensed for public redistribution.
 - **Static hosting:** no backend or database.
 
+Use supported Node LTS and current, patched packages when building. Package files record installed versions; keep the lockfile and reassess compatibility and advisories when upgrading.
+
 ## Approach
-- Build the kit from simple shapes with one fixed camera.
-- Use a single still image for the studio, with only the kit rendered in 3D. Settle the camera first, then make the image to match its perspective. Contact shadows under the stands and pedals keep the kit from looking like it floats.
-- Keep one shared list of pieces so notation, sound, labels and clicking stay consistent.
+- Build the kit from simple shapes with a fixed camera.
+- Settle the camera before choosing the studio image. Match its perspective and cropping across window sizes. Add a shadow-receiving floor beneath the kit; the image cannot receive 3D shadows.
+- Link pieces, hit targets and prompts by shared IDs. Open/closed hi-hat are two prompts for one cymbal; the kick drum and right pedal both answer the same kick prompt. The hi-hat pedal only changes state.
+- Keep scoring and feedback state explicit. Cancel obsolete timers so earlier feedback cannot affect later feedback or prompts.
+- Follow the notation choices and final review checklist in PRODUCT_SPEC.md. Prototype every symbol before polishing the scene.
+
+## Audio
+- Use one shared AudioContext and reusable decoded sample buffers, with a fresh playback source for each strike so hits can overlap.
+- Create/resume audio directly from the sound-enable gesture. Handle suspension when returning from the background.
+- Track ringing open-hi-hat sounds together. Closing the pedal, striking it closed or resetting for the next prompt chokes them with a short fade to avoid clicks.
+- Use per-sound gain and a master mute; leave headroom for overlapping hits and release finished sources. Muting stops active and future sounds.
+
+See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) for short-sample playback and user-gesture activation, and [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) for its single-use playback model.
+
+## Input and accessibility
+- Use Pointer Events for mouse, touch and pen; avoid duplicate strikes from synthesized clicks. Preserve browser zoom and normal control behavior.
+- Pick using the canvas's displayed bounds and update the camera, renderer and overlays on resize. Limit rendering resolution where needed for performance.
+- Use dedicated hit targets for pieces/pedals, excluding decoration. Keep them easy to select without stealing neighboring pieces' clicks.
+- Keep notation overlays from intercepting input. Use labelled DOM controls, keyboard equivalents, visible focus and a polite status region for correctness.
+- Implement the product's Auto/On/Off feedback setting. Auto follows [`prefers-contrast`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast) (`more` or `custom`) or [`forced-colors`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors). Follow preference changes unless manually overridden. Draw text/symbol feedback in the DOM; forced colors does not recolor WebGL content.
+- Respect reduced motion for decorative animation.
+
+## First page load and recovery
+- Show loading status immediately. Check WebGL 2 support and handle renderer failure or context loss with a useful recovery message. See [Three.js renderer requirements](https://threejs.org/docs/pages/WebGLRenderer.html).
+- Wait for the kit and notation fonts before enabling scoring. Self-host fonts and use UTF-8 HTML; see [VexFlow setup](https://github.com/vexflow/vexflow#quick-start). Offer retry for required resources; a failed backdrop should not block practice.
+- Fetch samples early and decode after the sound-enable gesture creates the audio context. Show audio readiness separately; offer retry or silent practice on failure. Do not rely on a later load callback retaining user activation.
+- Prevent duplicate initialization during retries. On resize/orientation changes, reframe the kit and update picking; show guidance if the layout is unusable. On returning from the background, reconcile audio and feedback timers without surprise playback or duplicate transitions.
 
 ## Suggested order
-1. Kit and camera, including pedal visibility.
-2. Clicking and rings.
-3. Notation and game loop.
-4. Hi-hat open and closed.
-5. Audio and labels.
+1. Scaffold tooling with type checking; prototype notation, audio activation, overlapping hits and hi-hat choke.
+2. Kit and camera, including visible pedals in smaller windows.
+3. Picking, keyboard controls and feedback.
+4. Game loop, hi-hat state and next-prompt reset.
+5. Audio integration, labels, accessibility and startup/recovery.
 6. Backdrop.
-7. Deploy. Drumsticks later.
+7. Browser/touch checks and final notation review, then deploy. Drumsticks later.
 
 ## Hosting and security
-- Deploy only the built output. No secrets in the code, the build or public files.
-- Keep the dev server on localhost (no `--host`) and use a current, patched Vite.
-- Serve scripts, fonts, images and audio from the trainer’s own origin where practical, and set restrictive security headers, including a content security policy.
-- Never insert URL or other outside input into the page as HTML.
-- Keep dependencies few, commit the lockfile and apply security updates.
-- Use a separate hosting project and a specific DNS record. Remove the record if the project is retired.
-- Protect the DNS, hosting and code accounts with two-factor authentication.
-- Before adding a backend, do a new security review.
+- Deploy only built output. Keep secrets out of client code, `VITE_*` variables and `public/`; these are shipped to browsers. See [Vite environment guidance](https://vite.dev/guide/env-and-mode).
+- Keep the dev server on localhost and use deployed HTTPS previews for device testing. Use static hosting for production.
+- Serve assets from our own origin where practical, with restrictive security headers including a content security policy. Verify headers and asset loading on the deployed site.
+- Never insert outside input as HTML. Keep dependencies few; audit and review advisories when installing/upgrading, then verify fixes.
+- Record asset sources, licences, redistribution rights and required credits.
+- Use a separate hosting project and specific DNS record; remove the record when retiring it. Protect code, hosting and DNS accounts with two-factor authentication.
+- Review security again before adding a backend.

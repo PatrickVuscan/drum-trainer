@@ -1,9 +1,11 @@
 # Drum Notation Trainer: v1 product spec
 
 ## Goal
+
 Practice reading drum notation by matching a written note to a piece of the kit. No rhythm or timing practice.
 
 ## Screen
+
 - A 3D drum kit seen from the drummer’s throne (right-handed, fixed camera), modeled loosely on an e-kit with four toms.
 - A short staff with a percussion clef floating above the kit, showing one note.
 - A recording-studio backdrop: light wood, tasteful, with open floor in front of the kit for a keyboardist, bassist or guitarist, and singer. No musicians in v1.
@@ -13,19 +15,20 @@ Practice reading drum notation by matching a written note to a piece of the kit.
 - Support the latest major browsers with WebGL 2; show a useful message if unavailable.
 
 ## Kit and notation
-| Prompt | Staff position | Notehead | VexFlow key |
-|---|---|---|---|
-| Kick | bottom space | normal | `f/4` |
-| Snare | third space | normal | `c/5` |
-| Tom 1 (rack, highest) | top space | normal | `e/5` |
-| Tom 2 (rack) | fourth line | normal | `d/5` |
-| Tom 3 (floor) | second space | normal | `a/4` |
-| Tom 4 (floor, lowest) | second line | normal | `g/4` |
-| Hi-hat, closed | space above staff | X, marked + | `g/5/x2` |
-| Hi-hat, open | space above staff | X, marked o | `g/5/x2` |
-| Ride | top line | X | `f/5/x2` |
-| Crash 1 (left) | first ledger line above | X | `a/5/x2` |
-| Crash 2 (right) | space above that ledger line | X | `b/5/x2` |
+
+| Prompt                | Staff position               | Notehead    | VexFlow key |
+| --------------------- | ---------------------------- | ----------- | ----------- |
+| Kick                  | bottom space                 | normal      | `f/4`       |
+| Snare                 | third space                  | normal      | `c/5`       |
+| Tom 1 (rack, highest) | top space                    | normal      | `e/5`       |
+| Tom 2 (rack)          | fourth line                  | normal      | `d/5`       |
+| Tom 3 (floor)         | second space                 | normal      | `a/4`       |
+| Tom 4 (floor, lowest) | second line                  | normal      | `g/4`       |
+| Hi-hat, closed        | space above staff            | X, marked + | `g/5/x2`    |
+| Hi-hat, open          | space above staff            | X, marked o | `g/5/x2`    |
+| Ride                  | top line                     | X           | `f/5/x2`    |
+| Crash 1 (left)        | first ledger line above      | X           | `a/5/x2`    |
+| Crash 2 (right)       | space above that ledger line | X           | `b/5/x2`    |
 
 Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-music/), extended with Tom 4 at `g/4` and Crash 2 at `b/5`. Notation varies between books; VexFlow does not prescribe a convention.
 
@@ -34,6 +37,7 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 - Provide an on-demand legend for all 11 prompts. Review the notation at the end of v1, especially the two extensions.
 
 ## Pedals and hi-hat
+
 - Kick: click the right pedal or the visible part of the kick drum.
 - Hi-hat: the left pedal opens and closes it. It starts closed, and the gap between the cymbals shows its state. Click the cymbal to strike it.
 - For an open hi-hat note: click the pedal to open, then click the cymbal.
@@ -42,6 +46,7 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 - Wrong answers leave its state unchanged. Score each hi-hat strike using its state at that instant.
 
 ## Core loop
+
 1. Show a random prompt, never the same one twice in a row.
 2. The user strikes a piece and, when sound is enabled and ready, hears it, right or wrong.
 3. Correct: a green ring for about 1 second, then the next note. Clicks in that second still make sound when enabled but are not scored.
@@ -59,21 +64,25 @@ Feedback overlap rules:
 Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-second duration as needed. Additional symbols and text follow the accessibility setting below.
 
 ## Accessibility
+
 - Offer **Additional feedback: Auto / On / Off**, defaulting to Auto. When enabled, add a checkmark and “Correct”, or a cross and “Try again”, beside the ring. Do not reveal the answer after a wrong hit.
 - Auto follows increased-contrast or forced-color preferences; otherwise it is off. Browsers do not specifically report color blindness, so keep the manual override easy to find and honor it for the session.
 - Support keyboard operation, labelled controls and visible focus. Announce correctness to screen readers regardless of the visible feedback setting. Respect reduced-motion preferences.
 
 ## Sound
+
 - A distinct sound for each of the 11 prompts.
 - Closing the hi-hat, or striking it closed, cuts off a ringing open hi-hat.
 - Muting stops active and future sounds. Silent practice remains available if sound is off or fails.
 
 ## First load
+
 - Show loading status; enable scoring only when the kit and notation are ready.
 - Start silently. Enable sound through a user gesture and show its loading/readiness state independently of practice.
 - Give useful messages and recovery options for WebGL, font or audio failures and layouts too small to use. See TECH_NOTES.md for startup guidance.
 
 ## Done when
+
 - All 11 prompts can be shown and answered.
 - Each piece and pedal is visible and clickable without selecting a neighbor.
 - Resizing the window keeps the kit framed and clicks accurate.
@@ -84,7 +93,9 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 - Review all prompts and the legend against the linked lesson, including the two extensions, noteheads, stems, ledger lines and hi-hat marks.
 
 ## Optional, only after the above works
+
 - Floating drumsticks that animate a hit on a correct answer (a pedal movement for kick).
 
 ## Not in v1
+
 Rhythm or timing, several notes at once, hi-hat pedal notes, ride bell, rimshot, cross-stick, e-kit (MIDI) input, scores, accounts, saved progress, left-handed layout.

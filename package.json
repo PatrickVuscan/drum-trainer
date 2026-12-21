@@ -3,6 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "lint": "prettier --write . && eslint . --fix --max-warnings 0",
+    "check": "eslint . --max-warnings 0 && tsc --noEmit && prettier --check ."
+  },
   "engines": {
     "node": "^24.0.0 || ^26.0.0"
   },
@@ -11,8 +15,13 @@
     "vexflow": "5.12.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/three": "0.187.0",
-    "typescript": "7.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": ">=6.0.0 <6.1.0",
+    "typescript-eslint": "^8.76.0",
     "vite": "8.4.5"
   }
 }

@@ -4,7 +4,11 @@
 .project
 .puppeteer_profile/
 .vs/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/schemas/
+.vscode/schemas/*
+!.vscode/schemas/tsconfig.schema.json
 
 *.swp
 npm-debug.log
@@ -23,5 +27,7 @@ test/unit/build
 
 **/node_modules
 dist/
+coverage/
+*.tsbuildinfo
 .neon
 .env.local

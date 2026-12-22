@@ -2,7 +2,7 @@
 
 ## Stack
 
-- **Vite and TypeScript:** tooling, with explicit type checking before production builds. No UI framework needed.
+- **Vite and TypeScript:** tooling, with explicit type checking before production builds. Use plain TypeScript while learning Three.js; an optional React/React Three Fiber migration follows v1 (T16).
 - **Three.js:** kit, lighting and hit detection.
 - **VexFlow:** notation as an SVG overlay. Use examples matching the installed API.
 - **Web Audio API:** recorded drum samples licensed for public redistribution.
@@ -17,6 +17,13 @@ Use supported Node LTS and current, patched packages when building. Package file
 - Link pieces, hit targets and prompts by shared IDs. Open/closed hi-hat are two prompts for one cymbal; the kick drum and right pedal both answer the same kick prompt. The hi-hat pedal only changes state.
 - Keep scoring and feedback state explicit. Cancel obsolete timers so earlier feedback cannot affect later feedback or prompts.
 - Follow the notation choices and final review checklist in PRODUCT_SPEC.md. Prototype every symbol before polishing the scene.
+
+## UI, state and lifecycle
+
+- Share CSS variables from `src/style.css`. Their initial values are generated placeholders, not approved design decisions; refine them as the UI develops.
+- Keep state with the module that owns its behavior: practice owns prompts/feedback/hi-hat state, loading owns required-resource readiness, audio owns playback readiness, and UI owns preferences. The shell's `data-state` attribute is only a presentation marker, not a shared state store.
+- Connect module commands and outcomes in startup composition. Render DOM and scene feedback from the same authoritative outcomes; do not infer practice state from attributes or meshes. Introduce a small subscription API only when multiple consumers need it, rather than a global context/store upfront. Keep per-frame scene updates local to the scene.
+- `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown will stop rendering, remove listeners and release owned GPU resources in T04; retain this contract for retries in T11.
 
 ## Audio
 

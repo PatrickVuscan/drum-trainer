@@ -6,6 +6,7 @@ Practice reading drum notation by matching a written note to a piece of the kit.
 
 ## Screen
 
+- The practice area fills the browser window edge to edge, with notation and controls overlaid on the scene.
 - A 3D drum kit seen from the drummer’s throne (right-handed, fixed camera), modeled loosely on an e-kit with four toms.
 - A short staff with a percussion clef floating above the kit, showing one note.
 - A recording-studio backdrop: light wood, tasteful, with open floor in front of the kit for a keyboardist, bassist or guitarist, and singer. No musicians in v1.

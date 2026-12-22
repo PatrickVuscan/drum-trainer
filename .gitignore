@@ -3,6 +3,7 @@
 .idea/
 .project
 .puppeteer_profile/
+.playwright-mcp/
 .vs/
 .vscode/*
 !.vscode/settings.json

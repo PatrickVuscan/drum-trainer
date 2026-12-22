@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Practice reading drum notation by matching a note to a piece of the kit."
+    />
+    <title>Drum Notation Trainer</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>Drum Notation Trainer</h1>
+        <p>Read a note. Find it on the kit.</p>
+      </header>
+
+      <section class="practice-area" aria-labelledby="practice-heading">
+        <div class="practice-placeholder">
+          <h2 id="practice-heading">Your practice space</h2>
+          <p id="loading-status" role="status" data-state="loading">
+            Loading application…
+          </p>
+          <noscript>
+            <p>
+              JavaScript is required to load the trainer. Enable it in your
+              browser, then reload this page.
+            </p>
+          </noscript>
+        </div>
+      </section>
+      <p class="app-note">An early preview. Practice is not available yet.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

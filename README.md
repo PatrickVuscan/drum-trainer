@@ -1,14 +1,22 @@
 # Drum Notation Trainer
 
-A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. Application implementation has not started yet.
+A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. The application shell is runnable; the kit and practice features are still to come.
 
 - [Product spec](docs/PRODUCT_SPEC.md): behavior and v1 scope.
 - [Technical notes](docs/TECH_NOTES.md): implementation approach and constraints.
 - [Activity tracker](docs/ACTIVITY_TRACKER.md): ordered tasks, guided learning sessions and project findings.
 
-## Code quality
+## Local development
 
 Use a Node version supported by `package.json`, then run `npm ci`.
+
+- `npm run dev` starts the local development server.
+- `npm run build` type-checks the application and builds static output in `dist/`.
+- `npm run preview` serves the production build locally after building.
+
+Development and preview servers bind to localhost. Open the URL printed by Vite. The page checks WebGL 2 support and shows a message if it is unavailable.
+
+## Code quality
 
 Enable the local pre-commit hook once per clone with `git config --local core.hooksPath .githooks`. It runs `npm run check` and blocks the commit if checks fail. Node and npm must be available to the process running Git, including when committing from an editor.
 

@@ -1,0 +1,109 @@
+:root {
+  /* Shared first-pass values generated for the shell, not explicitly chosen
+     or fixed design decisions. Revise them as the interface takes shape. */
+  --font-family: system-ui, sans-serif;
+  --font-size-small: 0.875rem;
+  --font-size-heading: clamp(1.5rem, 3vw, 2rem);
+  --font-size-subheading: 1.25rem;
+  --line-height: 1.5;
+
+  --color-text: #eceeea;
+  --color-text-muted: #bdc9cb;
+  --color-background: #171d20;
+  --color-surface: #202a2e;
+  --color-error: #ffc5b9;
+
+  --space-small: 0.75rem;
+  --space-medium: 1.5rem;
+  --overlay-clearance: 7rem;
+  --content-max-width: 38rem;
+
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-background);
+  color-scheme: dark;
+  line-height: var(--line-height);
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100dvh;
+  display: grid;
+}
+
+.app > * {
+  grid-area: 1 / 1;
+}
+
+.app-header,
+.app-note {
+  z-index: 1;
+  margin: var(--space-medium);
+  pointer-events: none;
+}
+
+.app-header {
+  align-self: start;
+}
+
+.app-note {
+  align-self: end;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--font-size-heading);
+}
+
+h2 {
+  font-size: var(--font-size-subheading);
+}
+
+.app-header p,
+.app-note {
+  color: var(--color-text-muted);
+}
+
+.practice-area {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--overlay-clearance) var(--space-medium);
+  background: var(--color-surface);
+}
+
+.practice-placeholder {
+  max-width: var(--content-max-width);
+  text-align: center;
+}
+
+.practice-placeholder p {
+  margin-top: var(--space-small);
+}
+
+[data-state="error"] {
+  color: var(--color-error);
+}
+
+.app-note {
+  font-size: var(--font-size-small);
+}
+
+@media (forced-colors: active) {
+  [data-state="error"] {
+    color: CanvasText;
+  }
+}

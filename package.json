@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite --host localhost",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host localhost",
     "lint": "prettier --write . && eslint . --fix --max-warnings 0",
     "check": "eslint . --max-warnings 0 && tsc --noEmit && prettier --check ."
   },

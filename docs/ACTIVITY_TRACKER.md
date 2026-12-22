@@ -6,9 +6,9 @@ Build the v1 described in the [product spec](PRODUCT_SPEC.md), using the [techni
 
 - Work in the order below. Each task assumes earlier required tasks are complete. Keep prototypes small and carry useful code forward into the appropriate module.
 - Status: **Todo**, **Active**, **Blocked** or **Done**. All implementation tasks start Todo; existing tooling is noted below.
-- To start an agent session: “Read AGENTS.md and docs/ACTIVITY_TRACKER.md. Work on Txx only, following its session mode. Update the tracker with results and validation.”
+- To start an agent session: “Read AGENTS.md and docs/ACTIVITY_TRACKER.md. Work on Txx only, following its session mode. Update its status and brief summary.”
 - Before implementation, mark the task Active. Mark it Done only after its completion checks pass. If blocked, record the reason and next action.
-- At handoff, add a short entry to the activity log with changed areas, validation results and anything still open. Add durable discoveries to Findings; do not duplicate the spec.
+- Keep this tracker compact. At handoff, update the task's existing activity-log summary, folding in follow-ups. Omit routine validation results and “no blockers” notes. Record actual blockers with the affected task and durable discoveries in Findings; do not duplicate the spec.
 - Run the repository checks for changes, plus focused behavior checks where needed. Once available, verify the production build for application changes. Test logic and failure paths; avoid tests that merely repeat implementation details.
 
 ## Session modes
@@ -47,7 +47,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 
 | ID  | Task                                              | Mode       | Status |
 | --- | ------------------------------------------------- | ---------- | ------ |
-| T01 | Runnable application shell                        | DIRECT     | Todo   |
+| T01 | Runnable application shell                        | DIRECT     | Done   |
 | T02 | Shared prompt model and notation prototype        | DIRECT     | Todo   |
 | T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Todo   |
 | T04 | First Three.js scene and camera                   | **GUIDED** | Todo   |
@@ -62,6 +62,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | T13 | Browser/device validation and notation review     | DIRECT     | Todo   |
 | T14 | Static deployment and deployed checks             | DIRECT     | Todo   |
 | T15 | Optional drumstick/pedal animation                | DIRECT     | Todo   |
+| T16 | Optional React Three Fiber migration              | DIRECT     | Todo   |
 
 ### T01 — Runnable application shell
 
@@ -153,9 +154,18 @@ Only after T01–T14 are Done, animate a correct hit with floating drumsticks or
 
 **Done when:** animation adds no scoring/timing dependency, works with reduced motion and leaves v1 checks passing. This task is not required for v1.
 
+### T16 — Optional React Three Fiber migration
+
+After T01–T14 are Done and the user has learned Three.js directly, optionally migrate the scene to React Three Fiber and the DOM UI to React. T15 is independent and may be skipped. Keep domain, practice and audio logic independent of React; preserve input, accessibility, readiness and cleanup behavior.
+
+**Done when:** the migrated app passes existing checks and the core-loop, resize, audio and recovery checks from T13. This task is not required for v1.
+
 ## Findings and gotchas
 
-- **Existing foundation:** Three.js, VexFlow and Vite are installed. Strict TypeScript, ESLint, Prettier and a pre-commit hook already exist. There is no application entry, build script or behavior test runner yet; T01/T02 should extend this setup.
+- **Existing foundation:** Three.js, VexFlow and Vite are installed. Strict TypeScript, ESLint, Prettier and a pre-commit hook already exist. T01 adds the application entry and type-checked production build; T02 should add the behavior test runner.
+- **Shell boundaries —** `src/main.ts` delegates startup to `app/startApp.ts`; loading messages live in `loading/status.ts` and the temporary WebGL 2 probe in `scene/support.ts`. The probe releases its context; success means only that the shell is ready, not that kit/notation readiness has been reached. Add options UI when it gains behavior.
+- **Lifecycle ownership —** `startApp()` returns a `dispose()` handle, wired to Vite hot reload. Register module cleanup with its lifecycle as resources are introduced; disposal runs once in reverse registration order and attempts every cleanup even if one fails. T04 should register scene cleanup here.
+- **Layout checks —** check overlays as they gain content; repeat with the kit in T06 and controls in T10. Browser viewport checks do not replace T13 device validation.
 - **Shared identities differ:** 11 prompts do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
 - **Independent readiness:** kit and notation gate scoring; audio and backdrop must not block silent practice. Audio context creation belongs in the enable gesture, not a later load callback.
 - **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next prompt.
@@ -165,6 +175,7 @@ Add new entries as **topic — finding; consequence or decision**, including a s
 
 ## Activity log
 
-- **Planning:** reviewed the spec, technical notes and existing tooling; moved design documents into `docs/`; established this sequence and guided tasks. No application implementation has started.
+Keep one short summary per task, updating it for follow-ups. Describe what changed; omit validation success, “no blockers” and next-task boilerplate. Status belongs in the task table; detailed behavior belongs in the spec.
 
-For each completed or blocked task, append: **Task ID — outcome; validation performed and result; open issue/next action if any.** Keep detailed behavior in the spec and durable discoveries above.
+- **Planning:** organized the project docs and established task order and guided sessions.
+- **T01:** added the Vite HTML/TypeScript shell, edge-to-edge responsive layout, initial loading status, WebGL 2 failure guidance and localhost dev/preview scripts. Centralized provisional CSS values and added an app cleanup registry connected to hot reload; renderer cleanup will join it in T04.

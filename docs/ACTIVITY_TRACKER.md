@@ -1,0 +1,170 @@
+# Activity tracker
+
+Build the v1 described in the [product spec](PRODUCT_SPEC.md), using the [technical notes](TECH_NOTES.md). Those documents define behavior and constraints; this document tracks execution and handoffs.
+
+## Using this tracker
+
+- Work in the order below. Each task assumes earlier required tasks are complete. Keep prototypes small and carry useful code forward into the appropriate module.
+- Status: **Todo**, **Active**, **Blocked** or **Done**. All implementation tasks start Todo; existing tooling is noted below.
+- To start an agent session: “Read AGENTS.md and docs/ACTIVITY_TRACKER.md. Work on Txx only, following its session mode. Update the tracker with results and validation.”
+- Before implementation, mark the task Active. Mark it Done only after its completion checks pass. If blocked, record the reason and next action.
+- At handoff, add a short entry to the activity log with changed areas, validation results and anything still open. Add durable discoveries to Findings; do not duplicate the spec.
+- Run the repository checks for changes, plus focused behavior checks where needed. Once available, verify the production build for application changes. Test logic and failure paths; avoid tests that merely repeat implementation details.
+
+## Session modes
+
+**DIRECT** is the default: implement good, modular code and report the outcome briefly.
+
+**GUIDED** applies only to T04, T05 and T07. These are deliberately small learning sessions:
+
+1. Explain the concept and intended visible result in plain language.
+2. Give a small hint or exercise before showing the solution, then wait for the user's attempt or request for code. They may describe an approach instead of writing code.
+3. Introduce code in small chunks. For the first Three.js code, explain almost every line: what it creates, which coordinate space it uses and why it is needed.
+4. Let the user change a value or predict the result, then inspect it together. Discuss the relevant gotcha before moving on.
+5. Finish with working code, brief validation and a learning handoff. Continue into later work only when requested.
+
+Do not generate an entire guided task up front. The user can explicitly switch a guided session to direct implementation. Keep teaching focused on these tasks; other work stays direct.
+
+## Module boundaries
+
+Use these as logical responsibilities, creating files as they become necessary. Names can change; avoid empty scaffolding or an elaborate framework.
+
+| Area               | Owns                                                                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.ts` / `app/` | Small entry point and startup composition; connects modules and owns app teardown.                                                             |
+| `loading/`         | Required-resource readiness, loading status, retry and recovery. Audio readiness stays independent.                                            |
+| `domain/`          | Shared piece/prompt IDs and the canonical notation mapping; no browser or renderer dependencies.                                               |
+| `practice/`        | Prompt selection, hi-hat state, scoring and feedback transitions; testable without Three.js or audio.                                          |
+| `scene/`           | Renderer, camera, lights, resize, kit factories, hit-target registration and visual feedback. Keep kit construction separate from scene setup. |
+| `input/`           | Pointer picking and keyboard actions, translated into shared strike/pedal commands.                                                            |
+| `notation/`        | VexFlow rendering, fonts, prompt display and legend.                                                                                           |
+| `audio/`           | AudioContext, samples, playback, gains, mute and hi-hat choke.                                                                                 |
+| `ui/`              | Options/menu controls, labels, accessible status and preference handling.                                                                      |
+
+Prefer small explicit APIs and data passed between modules. Practice logic emits outcomes that scene, audio and UI can present; it must not manipulate meshes or audio nodes. Share IDs instead of duplicating mappings. Keep options and loading UI separate from startup orchestration. Do not add a start screen unless it serves the specified flow.
+
+## Ordered tasks
+
+| ID  | Task                                              | Mode       | Status |
+| --- | ------------------------------------------------- | ---------- | ------ |
+| T01 | Runnable application shell                        | DIRECT     | Todo   |
+| T02 | Shared prompt model and notation prototype        | DIRECT     | Todo   |
+| T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Todo   |
+| T04 | First Three.js scene and camera                   | **GUIDED** | Todo   |
+| T05 | First drum as a reusable kit part                 | **GUIDED** | Todo   |
+| T06 | Complete kit and settle camera framing            | DIRECT     | Todo   |
+| T07 | First pointer raycast and hit target              | **GUIDED** | Todo   |
+| T08 | Practice state, feedback and hi-hat rules         | DIRECT     | Todo   |
+| T09 | Integrate audio with practice                     | DIRECT     | Todo   |
+| T10 | Options, legend and accessible interaction        | DIRECT     | Todo   |
+| T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Todo   |
+| T12 | Studio backdrop and scene polish                  | DIRECT     | Todo   |
+| T13 | Browser/device validation and notation review     | DIRECT     | Todo   |
+| T14 | Static deployment and deployed checks             | DIRECT     | Todo   |
+| T15 | Optional drumstick/pedal animation                | DIRECT     | Todo   |
+
+### T01 — Runnable application shell
+
+Use the existing tooling; add the Vite HTML/TypeScript entry, minimal page layout, dev/preview scripts and a production build that type-checks first. Establish startup, options and loading boundaries as they gain behavior. Show initial loading status and a WebGL 2 failure message from the outset.
+
+**Done when:** the page runs locally, required checks pass and a production build succeeds. A full kit or game is not required yet.
+
+### T02 — Shared prompt model and notation prototype
+
+Define the 11 prompt identities and their piece/state relationships once. Prototype every notation symbol, including percussion clef, upward stems, ledger lines and hi-hat marks. Self-host required fonts and expose notation readiness for startup. Keep a way to inspect all prompts for the final review.
+
+**Done when:** all 11 render correctly against the product table with the installed VexFlow API. Record font setup and any notation workarounds. Introduce behavior testing alongside the first application logic and include it in `npm run check`.
+
+### T03 — Audio feasibility prototype and sample sourcing
+
+Source redistributable samples for all 11 prompts and record source links, licences and credits in `docs/ASSETS.md`. Prove gesture-based context creation/resume, early fetching, decoding, overlapping hits, mute and open-hi-hat choke with simple temporary controls. Keep the implementation behind an audio API suitable for later integration.
+
+**Done when:** rapid hits overlap, mute stops active sounds, hi-hat choke fades cleanly and load failure leaves the page usable silently. Record any sample gaps as blockers before marking Done.
+
+### T04 — First Three.js scene and camera — GUIDED
+
+Build a minimal scene with a renderer, perspective camera, one temporary mesh and light. Explain scene graph, world axes, camera position/look direction, material/light interaction and the render lifecycle. Introduce resize/aspect handling and resource ownership in small steps.
+
+**Done when:** the user can explain how the mesh reaches the screen, predict a basic camera/position change, and resize without distortion. Keep the code in scene setup rather than the entry point.
+
+### T05 — First drum as a reusable kit part — GUIDED
+
+Replace the temporary mesh with a simple snare made from grouped primitives. Explain geometry versus material versus mesh, local/world coordinates, rotation and parenting. Guide the user through changing its proportions or placement. Return a group and useful metadata from a focused factory; keep it separate from camera setup.
+
+**Done when:** the snare is recognizable, movable as one object and reusable without copying its construction code. Explain how its shared piece ID will connect to input later.
+
+### T06 — Complete kit and settle camera framing
+
+Build the remaining pieces, stands and both pedals from simple shapes, reusing factories and layout data. Add the open/closed hi-hat gap and a visual state API. Settle the fixed right-handed throne view and shadow-receiving floor before selecting a backdrop. Register dedicated hit targets separately from decoration.
+
+**Done when:** all pieces and both pedals remain visible and distinguishable in desktop and smaller landscape layouts. Required kit readiness is exposed to startup. Record framing constraints that affect the backdrop.
+
+### T07 — First pointer raycast and hit target — GUIDED
+
+Start with the snare. Explain displayed canvas bounds, normalized device coordinates, camera rays and intersection results. Walk through one strike handler and show why dedicated targets exclude decoration. Then extend the same approach to the rest of the kit and pedals without repeating the full lesson.
+
+**Done when:** empty space does nothing, each target resolves to the intended shared ID, kick drum and right pedal share the kick action, and the left pedal has a separate state action. Picking stays accurate after resize; a touch produces one action. Scoring comes next.
+
+### T08 — Practice state, feedback and hi-hat rules
+
+Implement random prompts without immediate repeats, immediate retries, correct-answer lockout and exactly one next-prompt transition. Handle pedal changes, strike-time hi-hat state and next-prompt reset. Drive the ring on the struck target from explicit feedback state, with obsolete timers unable to alter newer state. Connect prompt rendering and scene feedback through startup composition.
+
+**Done when:** focused state/timer tests cover rapid wrong hits, wrong-to-correct replacement, hits/pedal changes during correct feedback and stale callbacks. Verify all 11 answers and the reset behavior in the app, with scoring gated on kit and notation readiness.
+
+### T09 — Integrate audio with practice
+
+Connect the proven audio module to every strike, regardless of correctness or scoring lockout. Choke open hi-hat on pedal close, closed strike and next-prompt reset. Apply per-sound gains and master mute, clean up finished sources and keep readiness/error reporting independent of practice.
+
+**Done when:** sound starts only after enabling it; wrong hits and feedback-period hits sound correctly; mute stops active and future playback. Verify overlap, all choke paths and silent fallback.
+
+### T10 — Options, legend and accessible interaction
+
+Add labels off by default, sound controls/readiness, the on-demand 11-prompt legend and Additional feedback Auto/On/Off. Route keyboard and pointer input through the same commands, with a discoverable keyboard scheme and labelled DOM controls. Add visible focus, correctness announcements, optional text/symbol feedback and reduced-motion handling. Keep DOM overlays from blocking kit input.
+
+**Done when:** practice and controls work by keyboard, wrong feedback never reveals the answer, and screen readers receive correctness regardless of the visible feedback setting. Verify contrast preference changes, manual override and forced colors.
+
+### T11 — Complete startup, recovery and lifecycle handling
+
+Finish initial loading and readiness gates, required-resource retry, renderer/context-loss recovery, independent audio retry and unusable-layout guidance. Backdrop failure must remain nonblocking. Prevent duplicate initialization/listeners across retries; give modules explicit cleanup. Reconcile feedback timers and audio suspension on returning from the background without surprise playback.
+
+**Done when:** deliberately failing fonts, audio and WebGL gives useful recovery behavior. Repeated retry, resize/orientation changes and background/foreground transitions do not duplicate events, playback or prompt advancement.
+
+### T12 — Studio backdrop and scene polish
+
+Choose a licensed recording-studio image matching the settled camera, with light wood and open floor ahead of the kit. Record rights/credits in the asset ledger. Tune cropping, floor alignment, lighting, labels and feedback placement across supported layouts; cap rendering resolution where useful.
+
+**Done when:** the kit fits the room, shadows land on the 3D floor, controls stay readable and a failed backdrop still permits practice. Defer drumsticks until after release checks.
+
+### T13 — Browser/device validation and notation review
+
+Run the product's full Done when checklist in current major WebGL 2 browsers, landscape touch and smaller windows. Review all prompts and the legend against the linked drum lesson, explicitly including the two project extensions. Check target separation/pedals, rapid input, accessibility, audio, failure recovery and rendering performance.
+
+**Done when:** the activity log records environments checked, results and any remaining limitations. Fix v1 blockers before deployment; run repository checks and the production build.
+
+### T14 — Static deployment and deployed checks
+
+Prepare built-output hosting, same-origin assets and suitable security headers/CSP. Check that public output contains no secrets, asset credits are included and dependencies have been reviewed. Use a separate hosting project and specific DNS record if a custom domain is needed. Confirm the hosting destination with the user if it is not already known.
+
+**Done when:** the HTTPS deployment loads its fonts, audio and backdrop under the actual headers, passes a core-loop/device smoke check and has its URL and hosting details recorded. Keep the dev server on localhost.
+
+### T15 — Optional drumstick/pedal animation
+
+Only after T01–T14 are Done, animate a correct hit with floating drumsticks or kick-pedal motion. Respect reduced motion and preserve target selection, feedback and sound behavior.
+
+**Done when:** animation adds no scoring/timing dependency, works with reduced motion and leaves v1 checks passing. This task is not required for v1.
+
+## Findings and gotchas
+
+- **Existing foundation:** Three.js, VexFlow and Vite are installed. Strict TypeScript, ESLint, Prettier and a pre-commit hook already exist. There is no application entry, build script or behavior test runner yet; T01/T02 should extend this setup.
+- **Shared identities differ:** 11 prompts do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
+- **Independent readiness:** kit and notation gate scoring; audio and backdrop must not block silent practice. Audio context creation belongs in the enable gesture, not a later load callback.
+- **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next prompt.
+- **Learning boundary:** T04, T05 and T07 are interactive. An agent reaching one should start the lesson and wait for participation rather than treating it as an ordinary coding task.
+
+Add new entries as **topic — finding; consequence or decision**, including a source/file link when useful. Record unresolved questions with the task that will resolve them.
+
+## Activity log
+
+- **Planning:** reviewed the spec, technical notes and existing tooling; moved design documents into `docs/`; established this sequence and guided tasks. No application implementation has started.
+
+For each completed or blocked task, append: **Task ID — outcome; validation performed and result; open issue/next action if any.** Keep detailed behavior in the spec and durable discoveries above.

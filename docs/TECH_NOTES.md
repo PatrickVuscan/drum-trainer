@@ -24,7 +24,7 @@ Use supported Node LTS and current, patched packages when building. Package file
 - Keep component CSS with its owning module and import it there. Global CSS contains only shared tokens, resets and base typography; prefix component selectors by module.
 - Keep state with the module that owns its behavior: practice owns practice notes/feedback/hi-hat state, loading owns required-resource readiness, audio owns playback readiness, and UI owns preferences. The shell's `data-state` attribute is only a presentation marker, not a shared state store.
 - Connect module commands and outcomes in startup composition. Render DOM and scene feedback from the same authoritative outcomes; do not infer practice state from attributes or meshes. Introduce a small subscription API only when multiple consumers need it, rather than a global context/store upfront. Keep per-frame scene updates local to the scene.
-- `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown will stop rendering, remove listeners and release owned GPU resources in T04; retain this contract for retries in T11.
+- `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown disconnects its resize observer, removes the canvas and releases owned GPU resources; retain this contract for retries in T11.
 
 ### Lifecycle ownership
 

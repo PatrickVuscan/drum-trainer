@@ -32,3 +32,4 @@ coverage/
 *.tsbuildinfo
 .neon
 .env.local
+.codex/config.toml

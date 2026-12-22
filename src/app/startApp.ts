@@ -4,6 +4,10 @@ import { supportsWebGL2 } from "../scene/support.ts";
 import { mountNotationPrototype } from "../notation/prototype.ts";
 import { createLifecycle } from "./lifecycle.ts";
 import { mountAudioPrototype } from "../audio/prototype.ts";
+import { mountScene } from "../scene/mountScene.ts";
+import { createLogger } from "../lib/logger.ts";
+
+const logger = createLogger("app/startApp.ts");
 
 type App = { dispose(): void };
 
@@ -18,6 +22,8 @@ export function startApp(): App {
   if (!audioContainer) throw new Error("The audio container is missing.");
   const notationContainer = document.querySelector<HTMLElement>("#notation");
   if (!notationContainer) throw new Error("The notation container is missing.");
+  const sceneContainer = document.querySelector<HTMLElement>("#scene-preview");
+  if (!sceneContainer) throw new Error("The scene container is missing.");
 
   // Register each module's cleanup here when it starts owning resources.
   const lifecycle = createLifecycle();
@@ -30,6 +36,19 @@ export function startApp(): App {
         status,
         "error",
         "WebGL 2 is unavailable. Try a current browser with hardware acceleration enabled, then reload this page.",
+      );
+      return lifecycle;
+    }
+
+    try {
+      const scene = mountScene(sceneContainer);
+      lifecycle.addCleanup(scene.dispose);
+    } catch (error) {
+      logger.error("Scene initialization failed.", error);
+      showLoadingStatus(
+        status,
+        "error",
+        "The 3D preview could not start. Try reloading this page or enabling hardware acceleration in your browser.",
       );
       return lifecycle;
     }
@@ -63,7 +82,7 @@ function startNotationPreview(
       showLoadingStatus(
         status,
         "ready",
-        "Notation ready. Inspect the symbols below; the drum kit is coming next.",
+        "Scene and notation ready. The cube is a temporary stand-in for the kit.",
       );
     },
     () => {

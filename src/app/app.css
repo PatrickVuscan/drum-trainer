@@ -36,6 +36,7 @@
 }
 
 .practice-placeholder {
+  width: 100%;
   max-width: var(--content-max-width);
   text-align: center;
 }

@@ -33,6 +33,10 @@ Use supported Node LTS and current, patched packages when building. Package file
 - Pass `{ signal }` to event listeners and cancellable requests. For promises that cannot be cancelled, check the owning signal's `aborted` property before applying async results, including errors. Aborting does not stop arbitrary promises or release GPU/audio resources; register explicit cleanup for those resources and timers.
 - Connect module dependencies in startup through explicit APIs. Subscriptions return unsubscribe functions that consumers register for cleanup. Keep dependencies alive until their consumers are disposed; introduce additional scopes only when independent retry or teardown requires them.
 
+### Diagnostics
+
+Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed console output. Its bound console methods preserve native caller file/line links in DevTools; pass caught errors as separate arguments to retain their original stacks and causes. These locations follow the browser's source maps, rather than a hardcoded line prefix. Ignore expected cancellation after owner disposal.
+
 ## Notation
 
 - `domain/practiceNotes.ts` is the canonical practice note/piece/state/key mapping. Pedals are input targets, not additional practice notes; both kick targets resolve to `kick`.

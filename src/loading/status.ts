@@ -6,6 +6,7 @@ export function showLoadingStatus(
   state: LoadingState,
   message: string,
 ): void {
+  element.classList.add("loading-status");
   element.dataset.state = state;
   element.textContent = message;
 }

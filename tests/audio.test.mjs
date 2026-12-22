@@ -75,6 +75,7 @@ class Context extends EventTarget {
 }
 
 function setup(t, overrides = {}) {
+  const reports = t.mock.method(console, "error", () => {});
   const context = new Context();
   const requests = [];
   let contexts = 0;
@@ -90,7 +91,7 @@ function setup(t, overrides = {}) {
     ...overrides,
   });
   t.after(audio.dispose);
-  return { audio, context, requests, contexts: () => contexts };
+  return { audio, context, requests, contexts: () => contexts, reports };
 }
 
 test("prefetches silently; enable creates/resumes context synchronously and decodes all samples", async (t) => {
@@ -168,17 +169,23 @@ test("muting during loading persists when decoding finishes", async (t) => {
 
 test("HTTP and decode failures stay silent and can retry on the same context", async (t) => {
   let fail = true;
-  const { audio, context, contexts } = setup(t, {
+  const { audio, context, contexts, reports } = setup(t, {
     fetchSample: async () =>
       new Response(new Uint8Array([1]), { status: fail ? 503 : 200 }),
   });
   await audio.enable();
   assert.deepEqual(audio.getStatus(), { phase: "error", muted: true });
   assert.equal(audio.strike("kick"), false);
+  assert.equal(reports.mock.calls.length, 1);
+  assert.equal(reports.mock.calls[0].arguments[0], "[audio/audio.ts]");
+  assert.match(reports.mock.calls[0].arguments[2].message, /kick.*503/);
   fail = false;
   context.failDecode = true;
   await audio.enable();
   assert.deepEqual(audio.getStatus(), { phase: "error", muted: true });
+  const decodingError = reports.mock.calls.at(-1).arguments[2];
+  assert.match(decodingError.message, /decoding failed \(kick\)/);
+  assert.equal(decodingError.cause.message, "Bad recording");
   context.failDecode = false;
   await audio.enable();
   assert.deepEqual(audio.getStatus(), { phase: "ready", muted: false });
@@ -186,14 +193,16 @@ test("HTTP and decode failures stay silent and can retry on the same context", a
 });
 
 test("context creation or resume failure keeps silent use available", async (t) => {
-  const { audio } = setup(t, {
+  const failure = new Error("Unavailable");
+  const { audio, reports } = setup(t, {
     createContext() {
-      throw new Error("Unavailable");
+      throw failure;
     },
   });
   await audio.enable();
   assert.deepEqual(audio.getStatus(), { phase: "error", muted: true });
   assert.equal(audio.strike("kick"), false);
+  assert.equal(reports.mock.calls[0].arguments[2], failure);
   const other = setup(t);
   other.context.resume = () => Promise.reject(new Error("Permission denied"));
   await other.audio.enable();
@@ -237,8 +246,7 @@ test("disposal aborts fetches, closes once, and ignores late decode results and 
 });
 
 test("subscriber failures are reported without failing audio or blocking other subscribers", async (t) => {
-  const { audio } = setup(t);
-  const reports = t.mock.method(console, "error", () => {});
+  const { audio, reports } = setup(t);
   const failure = new Error("UI failed");
   const unsubscribe = audio.subscribe(() => {
     throw failure;
@@ -254,12 +262,46 @@ test("subscriber failures are reported without failing audio or blocking other s
   assert.equal(audio.strike("snare"), true);
   assert.ok(reports.mock.calls.length > 0);
   assert.ok(
-    reports.mock.calls.every(({ arguments: args }) => args[1] === failure),
+    reports.mock.calls.every(({ arguments: args }) => args[2] === failure),
   );
   unsubscribe();
   const count = reports.mock.calls.length;
   audio.mute();
   assert.equal(reports.mock.calls.length, count);
+});
+
+test("background sample failures report the original error without enabling sound", async (t) => {
+  const failure = new Error("Network unavailable");
+  const { audio, contexts, reports } = setup(t, {
+    fetchSample: () => Promise.reject(failure),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(audio.getStatus(), { phase: "error", muted: true });
+  assert.equal(contexts(), 0);
+  assert.equal(reports.mock.calls.length, 1);
+  assert.deepEqual(reports.mock.calls[0].arguments, [
+    "[audio/audio.ts]",
+    "Audio sample prefetch failed.",
+    failure,
+  ]);
+});
+
+test("request failures after disposal do not log or publish errors", async (t) => {
+  const request = Promise.withResolvers();
+  const { audio, reports } = setup(t, {
+    fetchSample: () => request.promise,
+  });
+  const updates = [];
+  audio.subscribe((state) => updates.push(state));
+  const pending = audio.enable();
+  audio.dispose();
+  request.reject(new Error("Request aborted"));
+  await pending;
+  assert.equal(reports.mock.calls.length, 0);
+  assert.deepEqual(updates, [
+    { phase: "off", muted: true },
+    { phase: "loading", muted: false },
+  ]);
 });
 
 test("subscribing during notification gets one current update; unsubscribe takes effect immediately", async (t) => {

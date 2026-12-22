@@ -8,12 +8,14 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host localhost",
     "lint": "prettier --write . && eslint . --fix --max-warnings 0",
-    "check": "eslint . --max-warnings 0 && tsc --noEmit && prettier --check ."
+    "check": "eslint . --max-warnings 0 && tsc --noEmit && prettier --check . && npm test",
+    "test": "node --test tests/*.test.mjs"
   },
   "engines": {
     "node": "^24.0.0 || ^26.0.0"
   },
   "dependencies": {
+    "@vexflow-fonts/bravura": "^1.0.2",
     "three": "0.188.0",
     "vexflow": "5.12.0"
   },

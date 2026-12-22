@@ -1,3 +1,4 @@
+import "./status.css";
 type LoadingState = "loading" | "ready" | "error";
 
 export function showLoadingStatus(

@@ -1,0 +1,5 @@
+# Asset credits
+
+| Asset                 | Source                                                                                                                                                        | Licence and credit                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bravura notation font | [Steinberg Bravura](https://github.com/steinbergmedia/bravura), distributed by [@vexflow-fonts/bravura](https://www.npmjs.com/package/@vexflow-fonts/bravura) | SIL Open Font License; copyright Steinberg Media Technologies GmbH. Unmodified WOFF2 is bundled locally; [full notice](../public/fonts/Bravura-LICENSE.txt) ships in the public output. |

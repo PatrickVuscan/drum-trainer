@@ -17,7 +17,9 @@ Practice reading drum notation by matching a written note to a piece of the kit.
 
 ## Kit and notation
 
-| Prompt                | Staff position               | Notehead    | VexFlow key |
+A **practice note** is the note shown for the user to identify by striking the matching kit piece. Hi-hat notes also specify whether it should be open or closed.
+
+| Practice note         | Staff position               | Notehead    | VexFlow key |
 | --------------------- | ---------------------------- | ----------- | ----------- |
 | Kick                  | bottom space                 | normal      | `f/4`       |
 | Snare                 | third space                  | normal      | `c/5`       |
@@ -35,7 +37,7 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 
 - Show isolated quarter notes with upward stems, filled oval heads for drums and X heads for cymbals. Place open-circle/plus marks above hi-hat notes.
 - Use a five-line staff and percussion clef, without a time signature, tempo or rests. Note duration is visual only; it does not control sample length.
-- Provide an on-demand legend for all 11 prompts. Review the notation at the end of v1, especially the two extensions.
+- Provide an on-demand legend for all 11 practice notes. Review the notation at the end of v1, especially the two extensions.
 
 ## Pedals and hi-hat
 
@@ -43,12 +45,12 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 - Hi-hat: the left pedal opens and closes it. It starts closed, and the gap between the cymbals shows its state. Click the cymbal to strike it.
 - For an open hi-hat note: click the pedal to open, then click the cymbal.
 - Clicking the hi-hat pedal is never scored.
-- Reset the hi-hat to closed when the next prompt appears, not immediately after a correct hit. Until then, the pedal and sound remain active without scoring.
+- Reset the hi-hat to closed when the next practice note appears, not immediately after a correct hit. Until then, the pedal and sound remain active without scoring.
 - Wrong answers leave its state unchanged. Score each hi-hat strike using its state at that instant.
 
 ## Core loop
 
-1. Show a random prompt, never the same one twice in a row.
+1. Show a random practice note, never the same one twice in a row.
 2. The user strikes a piece and, when sound is enabled and ready, hears it, right or wrong.
 3. Correct: a green ring for about 1 second, then the next note. Clicks in that second still make sound when enabled but are not scored.
 4. Wrong: a red ring for about 1 second. The same note stays, and the user can retry immediately.
@@ -57,10 +59,10 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 Feedback overlap rules:
 
 - Wrong hits replace the previous ring and restart its lifetime; retries remain immediate.
-- A correct answer replaces any wrong feedback and schedules exactly one next prompt.
+- A correct answer replaces any wrong feedback and schedules exactly one next practice note.
 - Hits during correct feedback do not change it or restart its timer. Sound and the hi-hat pedal remain active.
-- Old timers must not clear newer feedback or advance a newer prompt.
-- The next prompt clears feedback, closes the hi-hat and resumes scoring.
+- Old timers must not clear newer feedback or advance a newer practice note.
+- The next practice note clears feedback, closes the hi-hat and resumes scoring.
 
 Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-second duration as needed. Additional symbols and text follow the accessibility setting below.
 
@@ -72,7 +74,7 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 
 ## Sound
 
-- A distinct sound for each of the 11 prompts.
+- A distinct sound for each of the 11 practice notes.
 - Closing the hi-hat, or striking it closed, cuts off a ringing open hi-hat.
 - Muting stops active and future sounds. Silent practice remains available if sound is off or fails.
 
@@ -84,14 +86,14 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 
 ## Done when
 
-- All 11 prompts can be shown and answered.
+- All 11 practice notes can be shown and answered.
 - Each piece and pedal is visible and clickable without selecting a neighbor.
 - Resizing the window keeps the kit framed and clicks accurate.
 - Check latest browsers, landscape touch and smaller windows, including pedal visibility.
 - Verify rapid retries and hits/pedal changes during feedback follow the overlap rules.
 - Verify sound enabling, mute, overlapping hits, hi-hat choke/reset and silent fallback.
 - Verify accessibility settings, keyboard operation, screen-reader feedback and reduced motion.
-- Review all prompts and the legend against the linked lesson, including the two extensions, noteheads, stems, ledger lines and hi-hat marks.
+- Review all practice notes and the legend against the linked lesson, including the two extensions, noteheads, stems, ledger lines and hi-hat marks.
 
 ## Optional, only after the above works
 

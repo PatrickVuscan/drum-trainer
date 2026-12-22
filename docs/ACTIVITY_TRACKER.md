@@ -33,11 +33,11 @@ Use these as logical responsibilities, creating files as they become necessary. 
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `main.ts` / `app/` | Small entry point and startup composition; connects modules and owns app teardown.                                                             |
 | `loading/`         | Required-resource readiness, loading status, retry and recovery. Audio readiness stays independent.                                            |
-| `domain/`          | Shared piece/prompt IDs and the canonical notation mapping; no browser or renderer dependencies.                                               |
-| `practice/`        | Prompt selection, hi-hat state, scoring and feedback transitions; testable without Three.js or audio.                                          |
+| `domain/`          | Shared piece/practice note IDs and the canonical notation mapping; no browser or renderer dependencies.                                        |
+| `practice/`        | Practice note selection, hi-hat state, scoring and feedback transitions; testable without Three.js or audio.                                   |
 | `scene/`           | Renderer, camera, lights, resize, kit factories, hit-target registration and visual feedback. Keep kit construction separate from scene setup. |
 | `input/`           | Pointer picking and keyboard actions, translated into shared strike/pedal commands.                                                            |
-| `notation/`        | VexFlow rendering, fonts, prompt display and legend.                                                                                           |
+| `notation/`        | VexFlow rendering, fonts, practice note display and legend.                                                                                    |
 | `audio/`           | AudioContext, samples, playback, gains, mute and hi-hat choke.                                                                                 |
 | `ui/`              | Options/menu controls, labels, accessible status and preference handling.                                                                      |
 
@@ -48,7 +48,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | ID  | Task                                              | Mode       | Status |
 | --- | ------------------------------------------------- | ---------- | ------ |
 | T01 | Runnable application shell                        | DIRECT     | Done   |
-| T02 | Shared prompt model and notation prototype        | DIRECT     | Todo   |
+| T02 | Shared practice note model and notation prototype | DIRECT     | Done   |
 | T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Todo   |
 | T04 | First Three.js scene and camera                   | **GUIDED** | Todo   |
 | T05 | First drum as a reusable kit part                 | **GUIDED** | Todo   |
@@ -70,15 +70,15 @@ Use the existing tooling; add the Vite HTML/TypeScript entry, minimal page layou
 
 **Done when:** the page runs locally, required checks pass and a production build succeeds. A full kit or game is not required yet.
 
-### T02 — Shared prompt model and notation prototype
+### T02 — Shared practice note model and notation prototype
 
-Define the 11 prompt identities and their piece/state relationships once. Prototype every notation symbol, including percussion clef, upward stems, ledger lines and hi-hat marks. Self-host required fonts and expose notation readiness for startup. Keep a way to inspect all prompts for the final review.
+Define the 11 practice note identities and their piece/state relationships once. Prototype every notation symbol, including percussion clef, upward stems, ledger lines and hi-hat marks. Self-host required fonts and expose notation readiness for startup. Keep a way to inspect all practice notes for the final review.
 
 **Done when:** all 11 render correctly against the product table with the installed VexFlow API. Record font setup and any notation workarounds. Introduce behavior testing alongside the first application logic and include it in `npm run check`.
 
 ### T03 — Audio feasibility prototype and sample sourcing
 
-Source redistributable samples for all 11 prompts and record source links, licences and credits in `docs/ASSETS.md`. Prove gesture-based context creation/resume, early fetching, decoding, overlapping hits, mute and open-hi-hat choke with simple temporary controls. Keep the implementation behind an audio API suitable for later integration.
+Source redistributable samples for all 11 practice notes and record source links, licences and credits in `docs/ASSETS.md`. Prove gesture-based context creation/resume, early fetching, decoding, overlapping hits, mute and open-hi-hat choke with simple temporary controls. Keep the implementation behind an audio API suitable for later integration.
 
 **Done when:** rapid hits overlap, mute stops active sounds, hi-hat choke fades cleanly and load failure leaves the page usable silently. Record any sample gaps as blockers before marking Done.
 
@@ -108,19 +108,19 @@ Start with the snare. Explain displayed canvas bounds, normalized device coordin
 
 ### T08 — Practice state, feedback and hi-hat rules
 
-Implement random prompts without immediate repeats, immediate retries, correct-answer lockout and exactly one next-prompt transition. Handle pedal changes, strike-time hi-hat state and next-prompt reset. Drive the ring on the struck target from explicit feedback state, with obsolete timers unable to alter newer state. Connect prompt rendering and scene feedback through startup composition.
+Implement random practice notes without immediate repeats, immediate retries, correct-answer lockout and exactly one transition to the next note. Handle pedal changes, strike-time hi-hat state and reset for the next note. Drive the ring on the struck target from explicit feedback state, with obsolete timers unable to alter newer state. Connect practice note rendering and scene feedback through startup composition.
 
 **Done when:** focused state/timer tests cover rapid wrong hits, wrong-to-correct replacement, hits/pedal changes during correct feedback and stale callbacks. Verify all 11 answers and the reset behavior in the app, with scoring gated on kit and notation readiness.
 
 ### T09 — Integrate audio with practice
 
-Connect the proven audio module to every strike, regardless of correctness or scoring lockout. Choke open hi-hat on pedal close, closed strike and next-prompt reset. Apply per-sound gains and master mute, clean up finished sources and keep readiness/error reporting independent of practice.
+Connect the proven audio module to every strike, regardless of correctness or scoring lockout. Choke open hi-hat on pedal close, closed strike and reset for the next note. Apply per-sound gains and master mute, clean up finished sources and keep readiness/error reporting independent of practice.
 
 **Done when:** sound starts only after enabling it; wrong hits and feedback-period hits sound correctly; mute stops active and future playback. Verify overlap, all choke paths and silent fallback.
 
 ### T10 — Options, legend and accessible interaction
 
-Add labels off by default, sound controls/readiness, the on-demand 11-prompt legend and Additional feedback Auto/On/Off. Route keyboard and pointer input through the same commands, with a discoverable keyboard scheme and labelled DOM controls. Add visible focus, correctness announcements, optional text/symbol feedback and reduced-motion handling. Keep DOM overlays from blocking kit input.
+Add labels off by default, sound controls/readiness, the on-demand legend of all 11 practice notes and Additional feedback Auto/On/Off. Route keyboard and pointer input through the same commands, with a discoverable keyboard scheme and labelled DOM controls. Add visible focus, correctness announcements, optional text/symbol feedback and reduced-motion handling. Keep DOM overlays from blocking kit input.
 
 **Done when:** practice and controls work by keyboard, wrong feedback never reveals the answer, and screen readers receive correctness regardless of the visible feedback setting. Verify contrast preference changes, manual override and forced colors.
 
@@ -128,7 +128,7 @@ Add labels off by default, sound controls/readiness, the on-demand 11-prompt leg
 
 Finish initial loading and readiness gates, required-resource retry, renderer/context-loss recovery, independent audio retry and unusable-layout guidance. Backdrop failure must remain nonblocking. Prevent duplicate initialization/listeners across retries; give modules explicit cleanup. Reconcile feedback timers and audio suspension on returning from the background without surprise playback.
 
-**Done when:** deliberately failing fonts, audio and WebGL gives useful recovery behavior. Repeated retry, resize/orientation changes and background/foreground transitions do not duplicate events, playback or prompt advancement.
+**Done when:** deliberately failing fonts, audio and WebGL gives useful recovery behavior. Repeated retry, resize/orientation changes and background/foreground transitions do not duplicate events, playback or practice note advancement.
 
 ### T12 — Studio backdrop and scene polish
 
@@ -138,7 +138,7 @@ Choose a licensed recording-studio image matching the settled camera, with light
 
 ### T13 — Browser/device validation and notation review
 
-Run the product's full Done when checklist in current major WebGL 2 browsers, landscape touch and smaller windows. Review all prompts and the legend against the linked drum lesson, explicitly including the two project extensions. Check target separation/pedals, rapid input, accessibility, audio, failure recovery and rendering performance.
+Run the product's full Done when checklist in current major WebGL 2 browsers, landscape touch and smaller windows. Review all practice notes and the legend against the linked drum lesson, explicitly including the two project extensions. Check target separation/pedals, rapid input, accessibility, audio, failure recovery and rendering performance.
 
 **Done when:** the activity log records environments checked, results and any remaining limitations. Fix v1 blockers before deployment; run repository checks and the production build.
 
@@ -164,11 +164,12 @@ After T01–T14 are Done and the user has learned Three.js directly, optionally 
 
 - **Existing foundation:** Three.js, VexFlow and Vite are installed. Strict TypeScript, ESLint, Prettier and a pre-commit hook already exist. T01 adds the application entry and type-checked production build; T02 should add the behavior test runner.
 - **Shell boundaries —** `src/main.ts` delegates startup to `app/startApp.ts`; loading messages live in `loading/status.ts` and the temporary WebGL 2 probe in `scene/support.ts`. The probe releases its context; success means only that the shell is ready, not that kit/notation readiness has been reached. Add options UI when it gains behavior.
-- **Lifecycle ownership —** `startApp()` returns a `dispose()` handle, wired to Vite hot reload. Register module cleanup with its lifecycle as resources are introduced; disposal runs once in reverse registration order and attempts every cleanup even if one fails. T04 should register scene cleanup here.
+- **Lifecycle ownership —** `startApp()` returns a `dispose()` handle, wired to Vite hot reload. Use `createLifecycle()` for each owned lifetime: it aborts its signal before releasing resources once in reverse order, attempting every cleanup even if one fails. Guard async results with that signal; see [ownership guidance](TECH_NOTES.md#lifecycle-ownership). T04 should register scene cleanup here.
 - **Layout checks —** check overlays as they gain content; repeat with the kit in T06 and controls in T10. Browser viewport checks do not replace T13 device validation.
-- **Shared identities differ:** 11 prompts do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
+- **Notation prototype —** `prepareNotation()` exposes local Bravura readiness; the collapsible gallery renders every canonical practice note with the shared SVG renderer. Use glyph characters for hi-hat articulations, not glyph-name strings; font setup and API details are in [technical notes](TECH_NOTES.md#notation). VexFlow currently produces a bundle-size advisory; reassess loading as the app grows.
+- **Shared identities differ:** 11 practice notes do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
 - **Independent readiness:** kit and notation gate scoring; audio and backdrop must not block silent practice. Audio context creation belongs in the enable gesture, not a later load callback.
-- **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next prompt.
+- **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next practice note.
 - **Learning boundary:** T04, T05 and T07 are interactive. An agent reaching one should start the lesson and wait for participation rather than treating it as an ordinary coding task.
 
 Add new entries as **topic — finding; consequence or decision**, including a source/file link when useful. Record unresolved questions with the task that will resolve them.
@@ -179,3 +180,4 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
 
 - **Planning:** organized the project docs and established task order and guided sessions.
 - **T01:** added the Vite HTML/TypeScript shell, edge-to-edge responsive layout, initial loading status, WebGL 2 failure guidance and localhost dev/preview scripts. Centralized provisional CSS values and added an app cleanup registry connected to hot reload; renderer cleanup will join it in T04.
+- **T02:** added the canonical mapping of all 11 practice notes, strike matching, local Bravura readiness and a collapsible notation review gallery with upward stems, ledger lines and hi-hat marks. Added domain behavior tests to the check command and recorded the font licence. Split shell, loading and notation CSS into their owning modules; documented that convention for future work. Standardized “practice note” across documentation, UI, code and tests. Replaced disposal flags with lifecycle-owned abort signals and documented cancellation and cleanup ownership.

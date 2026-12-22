@@ -1,6 +1,10 @@
 # Drum Notation Trainer
 
-A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. Application implementation has not started yet. See [PRODUCT_SPEC.md](PRODUCT_SPEC.md) and [TECH_NOTES.md](TECH_NOTES.md) for the plan.
+A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. Application implementation has not started yet.
+
+- [Product spec](docs/PRODUCT_SPEC.md): behavior and v1 scope.
+- [Technical notes](docs/TECH_NOTES.md): implementation approach and constraints.
+- [Activity tracker](docs/ACTIVITY_TRACKER.md): ordered tasks, guided learning sessions and project findings.
 
 ## Code quality
 

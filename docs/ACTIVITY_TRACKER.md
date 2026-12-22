@@ -49,7 +49,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | --- | ------------------------------------------------- | ---------- | ------ |
 | T01 | Runnable application shell                        | DIRECT     | Done   |
 | T02 | Shared practice note model and notation prototype | DIRECT     | Done   |
-| T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Todo   |
+| T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Done   |
 | T04 | First Three.js scene and camera                   | **GUIDED** | Todo   |
 | T05 | First drum as a reusable kit part                 | **GUIDED** | Todo   |
 | T06 | Complete kit and settle camera framing            | DIRECT     | Todo   |
@@ -169,6 +169,7 @@ After T01–T14 are Done and the user has learned Three.js directly, optionally 
 - **Notation prototype —** `prepareNotation()` exposes local Bravura readiness; the collapsible gallery renders every canonical practice note with the shared SVG renderer. Use glyph characters for hi-hat articulations, not glyph-name strings; font setup and API details are in [technical notes](TECH_NOTES.md#notation). VexFlow currently produces a bundle-size advisory; reassess loading as the app grows.
 - **Shared identities differ:** 11 practice notes do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
 - **Independent readiness:** kit and notation gate scoring; audio and backdrop must not block silent practice. Audio context creation belongs in the enable gesture, not a later load callback.
+- **Audio prototype —** all 11 unmodified Naked Drums FLAC samples decode in Chromium; source mapping, CC BY attribution and public licence are in [ASSETS.md](ASSETS.md#drum-samples). Production browser checks confirmed 20 overlapping sources, mute/choke cleanup and recovery from a failed sample request. Offline rendering confirmed the hi-hat fade reaches silence. Listening and other browser/device checks remain part of T13.
 - **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next practice note.
 - **Learning boundary:** T04, T05 and T07 are interactive. An agent reaching one should start the lesson and wait for participation rather than treating it as an ordinary coding task.
 
@@ -181,3 +182,4 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
 - **Planning:** organized the project docs and established task order and guided sessions.
 - **T01:** added the Vite HTML/TypeScript shell, edge-to-edge responsive layout, initial loading status, WebGL 2 failure guidance and localhost dev/preview scripts. Centralized provisional CSS values and added an app cleanup registry connected to hot reload; renderer cleanup will join it in T04.
 - **T02:** added the canonical mapping of all 11 practice notes, strike matching, local Bravura readiness and a collapsible notation review gallery with upward stems, ledger lines and hi-hat marks. Added domain behavior tests to the check command and recorded the font licence. Split shell, loading and notation CSS into their owning modules; documented that convention for future work. Standardized “practice note” across documentation, UI, code and tests. Replaced disposal flags with lifecycle-owned abort signals and documented cancellation and cleanup ownership.
+- **T03:** sourced and credited all 11 recordings; added a reusable audio API with early fetching, gesture activation, cached decoding, overlapping voices, mute, hi-hat choke, independent retry and lifecycle cleanup. Added temporary sample/pedal controls and focused audio behavior tests. Isolated subscriber failures and guarded notifications against stale state; made audio imports and the prototype return type explicit. Practice integration remains T09.

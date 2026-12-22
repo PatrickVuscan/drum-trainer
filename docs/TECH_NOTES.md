@@ -40,9 +40,14 @@ Use supported Node LTS and current, patched packages when building. Package file
 - The displayed clef is percussion, but note construction uses treble-style keys for the product's positions. Force upward quarter-note stems; VexFlow supplies X heads and ledger lines. Hi-hat marks use `VexFlow.Glyphs.brassMuteOpen` / `brassMuteClosed`: pass glyph characters to `Articulation`, not glyph-name strings. `ao` is snap pizzicato, not an open circle.
 - The temporary “Inspect all 11 practice notes” gallery uses the same renderer as the preview. Keep this inspection path available for T13; the options legend comes in T10.
 - `npm test` uses Node's built-in runner and TypeScript stripping for behavior tests; it runs as part of `npm run check`.
+- Use explicit `.ts` extensions for local TypeScript imports, so Vite and Node's direct TypeScript execution resolve the same paths.
 
 ## Audio
 
+- `audio/audio.ts` exposes `createDrumAudio(samples)`: `enable()` (call directly from a gesture), `strike(practiceNoteId)`, `chokeHiHat()`, `mute()`, status/subscription and `dispose()`. Construction prefetches without creating a context; enable handles decoding and retry. Errors resolve into audio status, independently of required resources. No failed or muted hit is queued for later playback.
+- Status subscribers receive copies; callback failures are logged without changing audio readiness. Subscription changes take effect during notification; a nested state change supersedes the older notification.
+- `audio/samples.ts` maps the canonical IDs to local FLAC recordings and per-sound gains. FLAC keeps the unmodified recordings compact; credits and licence ship beside them. A closed hi-hat strike chokes automatically; pedal close and next-note reset should call `chokeHiHat()` in T09. Choke fades all ringing open voices before stopping them, without affecting fresh open hits or other pieces.
+- The temporary collapsible `audio/prototype.ts` owns only its controls and audio instance. Replace that composition when integrating practice; avoid creating a second context. Browser suspension mutes and stops voices; resuming requires an explicit enable gesture and never replays old hits.
 - Use one shared AudioContext and reusable decoded sample buffers, with a fresh playback source for each strike so hits can overlap.
 - Create/resume audio directly from the sound-enable gesture. Handle suspension when returning from the background.
 - Track ringing open-hi-hat sounds together. Closing the pedal, striking it closed or resetting for the next practice note chokes them with a short fade to avoid clicks.

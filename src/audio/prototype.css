@@ -1,0 +1,46 @@
+.audio-prototype {
+  margin-top: var(--space-medium);
+  text-align: left;
+}
+
+.audio-prototype summary {
+  cursor: pointer;
+}
+
+.audio-prototype p,
+.audio-prototype-controls,
+.audio-prototype-hits {
+  margin-top: var(--space-small);
+}
+
+.audio-prototype-controls,
+.audio-prototype-hits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+}
+
+.audio-prototype button {
+  padding: 0.6em 0.8em;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-text-muted);
+  border-radius: 0.25em;
+  font: inherit;
+  cursor: pointer;
+}
+
+.audio-prototype button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.audio-prototype a {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.audio-prototype :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

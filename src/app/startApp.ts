@@ -1,8 +1,9 @@
 import "./app.css";
-import { showLoadingStatus } from "../loading/status";
-import { supportsWebGL2 } from "../scene/support";
-import { mountNotationPrototype } from "../notation/prototype";
-import { createLifecycle } from "./lifecycle";
+import { showLoadingStatus } from "../loading/status.ts";
+import { supportsWebGL2 } from "../scene/support.ts";
+import { mountNotationPrototype } from "../notation/prototype.ts";
+import { createLifecycle } from "./lifecycle.ts";
+import { mountAudioPrototype } from "../audio/prototype.ts";
 
 type App = { dispose(): void };
 
@@ -15,6 +16,11 @@ export function startApp(): App {
 
   // Register each module's cleanup here when it starts owning resources.
   const lifecycle = createLifecycle();
+  const audioContainer =
+    document.querySelector<HTMLElement>("#audio-prototype");
+  if (!audioContainer) throw new Error("The audio container is missing.");
+  const audio = mountAudioPrototype(audioContainer);
+  lifecycle.addCleanup(() => audio.dispose());
 
   if (!supportsWebGL2()) {
     showLoadingStatus(

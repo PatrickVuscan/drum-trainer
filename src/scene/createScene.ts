@@ -1,12 +1,6 @@
-import {
-  BoxGeometry,
-  DirectionalLight,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
-} from "three";
+import { DirectionalLight, PerspectiveCamera, Scene } from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
+import { createSnare } from "./kit/createSnare.ts";
 
 export function createScene() {
   const lifecycle = createLifecycle();
@@ -17,14 +11,9 @@ export function createScene() {
   camera.position.set(2, 1, 5);
   camera.lookAt(0, 0, 0);
 
-  const geometry = new BoxGeometry(1, 1, 1);
-  lifecycle.addCleanup(() => geometry.dispose());
-
-  const material = new MeshStandardMaterial({ color: 0x68b8a5 });
-  lifecycle.addCleanup(() => material.dispose());
-
-  const cube = new Mesh(geometry, material);
-  scene.add(cube);
+  const snare = createSnare();
+  lifecycle.addCleanup(snare.dispose);
+  scene.add(snare.group);
 
   const light = new DirectionalLight(0xffffff, 3);
   light.position.set(3, 4, 5);

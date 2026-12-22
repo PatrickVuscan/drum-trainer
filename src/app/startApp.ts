@@ -82,7 +82,7 @@ function startNotationPreview(
       showLoadingStatus(
         status,
         "ready",
-        "Scene and notation ready. The cube is a temporary stand-in for the kit.",
+        "Scene and notation ready. The snare is the first piece of the kit.",
       );
     },
     () => {

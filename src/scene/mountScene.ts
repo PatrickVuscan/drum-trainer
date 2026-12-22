@@ -16,7 +16,7 @@ export function mountScene(container: HTMLElement) {
     const canvas = renderer.domElement;
     canvas.className = "scene-canvas";
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Three.js preview of a lit teal cube");
+    canvas.setAttribute("aria-label", "Three.js preview of a snare drum");
     container.append(canvas);
     lifecycle.addCleanup(() => canvas.remove());
 

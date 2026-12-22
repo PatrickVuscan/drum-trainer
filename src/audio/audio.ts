@@ -1,6 +1,9 @@
 import { createLifecycle } from "../app/lifecycle.ts";
 import type { PracticeNoteId } from "../domain/practiceNotes.ts";
 import type { SampleDefinition } from "./samples.ts";
+import { createLogger } from "../lib/logger.ts";
+
+const logger = createLogger("audio/audio.ts");
 
 type Phase = "off" | "loading" | "ready" | "suspended" | "error";
 export type AudioStatus = { phase: Phase; muted: boolean };
@@ -42,7 +45,7 @@ export function createDrumAudio(
       listener({ ...update });
     } catch (error) {
       // UI failures must remain visible without becoming audio load failures.
-      console.error("Audio status listener failed.", error);
+      logger.error("Audio status listener failed.", error);
     }
   }
 
@@ -66,7 +69,7 @@ export function createDrumAudio(
           signal: lifecycle.signal,
         });
         if (!response.ok)
-          throw new Error(`Sample request failed: ${response.status}`);
+          throw new Error(`Sample request failed (${id}): ${response.status}`);
         const data = await response.arrayBuffer();
         if (!lifecycle.signal.aborted) bytes.set(id, data);
       }),
@@ -129,9 +132,14 @@ export function createDrumAudio(
             ids.map(async (id) => {
               if (buffers.has(id) || lifecycle.signal.aborted) return;
               const data = bytes.get(id);
-              if (!data) throw new Error("Sample data is missing.");
+              if (!data) throw new Error(`Sample data is missing (${id}).`);
               // decodeAudioData may detach its input; retain bytes for retry.
-              const buffer = await activeContext.decodeAudioData(data.slice(0));
+              let buffer: AudioBuffer;
+              try {
+                buffer = await activeContext.decodeAudioData(data.slice(0));
+              } catch (cause) {
+                throw new Error(`Sample decoding failed (${id}).`, { cause });
+              }
               if (!lifecycle.signal.aborted) buffers.set(id, buffer);
             }),
           );
@@ -141,7 +149,9 @@ export function createDrumAudio(
           if (master) master.gain.value = status.muted ? 0 : 0.35;
           publish({ phase: "ready" });
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          if (lifecycle.signal.aborted) return;
+          logger.error("Audio could not be enabled.", error);
           mute();
           publish({ phase: "error" });
         })
@@ -149,7 +159,9 @@ export function createDrumAudio(
           enabling = undefined;
         });
       return enabling;
-    } catch {
+    } catch (error) {
+      if (lifecycle.signal.aborted) return Promise.resolve();
+      logger.error("Audio could not be enabled.", error);
       mute();
       publish({ phase: "error" });
       return Promise.resolve();
@@ -203,14 +215,21 @@ export function createDrumAudio(
     stopAll();
     master?.disconnect();
     if (context && context.state !== "closed")
-      void context.close().catch(() => undefined);
+      void context.close().catch((error: unknown) => {
+        logger.error("Audio context could not close.", error);
+      });
     buffers.clear();
     bytes.clear();
     listeners.clear();
   });
 
   // Early network work is independent of audio permission and practice readiness.
-  void prefetch().catch(() => publish({ phase: "error" }));
+  void prefetch().catch((error: unknown) => {
+    // An in-flight enable reports this same failure through its own handler.
+    if (lifecycle.signal.aborted || enabling) return;
+    logger.error("Audio sample prefetch failed.", error);
+    publish({ phase: "error" });
+  });
 
   return {
     enable,

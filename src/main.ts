@@ -1,5 +1,5 @@
 import "./style.css";
-import { startApp } from "./app/startApp";
+import { startApp } from "./app/startApp.ts";
 
 const app = startApp();
 

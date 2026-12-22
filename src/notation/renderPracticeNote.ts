@@ -9,7 +9,7 @@ import {
   Stem,
   VexFlow,
 } from "vexflow/core";
-import type { PracticeNote } from "../domain/practiceNotes";
+import type { PracticeNote } from "../domain/practiceNotes.ts";
 
 // Call only after prepareNotation() resolves. The caller owns the container.
 export function renderPracticeNote(

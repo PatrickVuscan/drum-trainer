@@ -1,8 +1,8 @@
 import "./notation.css";
-import { createLifecycle } from "../app/lifecycle";
-import { PRACTICE_NOTES } from "../domain/practiceNotes";
-import { prepareNotation } from "./fonts";
-import { renderPracticeNote } from "./renderPracticeNote";
+import { createLifecycle } from "../app/lifecycle.ts";
+import { PRACTICE_NOTES } from "../domain/practiceNotes.ts";
+import { prepareNotation } from "./fonts.ts";
+import { renderPracticeNote } from "./renderPracticeNote.ts";
 
 export function mountNotationPrototype(container: HTMLElement) {
   const lifecycle = createLifecycle();

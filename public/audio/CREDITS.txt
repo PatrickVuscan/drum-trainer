@@ -1,0 +1,13 @@
+Naked Drums recordings by Wilkinson Audio.
+SFZ/FLAC distribution by kinwie, hosted by sfzinstruments:
+https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums
+Source revision: 407732a548606ac715ad8f3fbac63d9f4df77c0d
+
+Licensed under Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+Full licence: NakedDrums-LICENSE.txt
+
+These are unmodified FLAC recordings, renamed for the trainer.
+The trainer uses one velocity/round-robin recording per practice note.
+Source-to-local filename mapping is recorded in docs/ASSETS.md in the project.
+No endorsement by Wilkinson Audio or kinwie is implied.

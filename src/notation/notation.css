@@ -1,0 +1,44 @@
+.notation-preview,
+.notation-gallery figure {
+  color: #171d20;
+  background: #fff;
+  border-radius: 0.5rem;
+}
+
+.notation-preview {
+  width: fit-content;
+  margin: var(--space-medium) auto;
+  pointer-events: none;
+}
+
+.notation-review summary {
+  cursor: pointer;
+  width: fit-content;
+  margin: auto;
+}
+
+.notation-review summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.notation-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-small);
+  margin-top: var(--space-medium);
+}
+
+.notation-gallery figure {
+  margin: 0;
+  padding-bottom: var(--space-small);
+}
+
+.notation-gallery svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.notation-gallery figcaption {
+  font-size: var(--font-size-small);
+}

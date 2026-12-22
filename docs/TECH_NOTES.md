@@ -14,22 +14,38 @@ Use supported Node LTS and current, patched packages when building. Package file
 
 - Build the kit from simple shapes with a fixed camera.
 - Settle the camera before choosing the studio image. Match its perspective and cropping across window sizes. Add a shadow-receiving floor beneath the kit; the image cannot receive 3D shadows.
-- Link pieces, hit targets and prompts by shared IDs. Open/closed hi-hat are two prompts for one cymbal; the kick drum and right pedal both answer the same kick prompt. The hi-hat pedal only changes state.
-- Keep scoring and feedback state explicit. Cancel obsolete timers so earlier feedback cannot affect later feedback or prompts.
+- Link pieces, hit targets and practice notes by shared IDs. Open/closed hi-hat are two practice notes for one cymbal; the kick drum and right pedal both answer the same kick practice note. The hi-hat pedal only changes state.
+- Keep scoring and feedback state explicit. Cancel obsolete timers so earlier feedback cannot affect later feedback or practice notes.
 - Follow the notation choices and final review checklist in PRODUCT_SPEC.md. Prototype every symbol before polishing the scene.
 
 ## UI, state and lifecycle
 
 - Share CSS variables from `src/style.css`. Their initial values are generated placeholders, not approved design decisions; refine them as the UI develops.
-- Keep state with the module that owns its behavior: practice owns prompts/feedback/hi-hat state, loading owns required-resource readiness, audio owns playback readiness, and UI owns preferences. The shell's `data-state` attribute is only a presentation marker, not a shared state store.
+- Keep component CSS with its owning module and import it there. Global CSS contains only shared tokens, resets and base typography; prefix component selectors by module.
+- Keep state with the module that owns its behavior: practice owns practice notes/feedback/hi-hat state, loading owns required-resource readiness, audio owns playback readiness, and UI owns preferences. The shell's `data-state` attribute is only a presentation marker, not a shared state store.
 - Connect module commands and outcomes in startup composition. Render DOM and scene feedback from the same authoritative outcomes; do not infer practice state from attributes or meshes. Introduce a small subscription API only when multiple consumers need it, rather than a global context/store upfront. Keep per-frame scene updates local to the scene.
 - `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown will stop rendering, remove listeners and release owned GPU resources in T04; retain this contract for retries in T11.
+
+### Lifecycle ownership
+
+- `createLifecycle()` exposes `signal`, `addCleanup()` and `dispose()`. Disposal aborts first, then attempts every registered cleanup in reverse order, once. Cleanup registered after disposal runs immediately; failures are collected in an `AggregateError`.
+- Startup owns module instances and registers their `dispose()` functions. A module with its own teardown, such as the notation view, owns its own lifecycle. Pass an `AbortSignal` explicitly to work sharing the caller's lifetime; only the owner can abort it. Avoid global cancellation state and separate disposal flags.
+- Pass `{ signal }` to event listeners and cancellable requests. For promises that cannot be cancelled, check the owning signal's `aborted` property before applying async results, including errors. Aborting does not stop arbitrary promises or release GPU/audio resources; register explicit cleanup for those resources and timers.
+- Connect module dependencies in startup through explicit APIs. Subscriptions return unsubscribe functions that consumers register for cleanup. Keep dependencies alive until their consumers are disposed; introduce additional scopes only when independent retry or teardown requires them.
+
+## Notation
+
+- `domain/practiceNotes.ts` is the canonical practice note/piece/state/key mapping. Pedals are input targets, not additional practice notes; both kick targets resolve to `kick`.
+- Await `prepareNotation()` before drawing. It shares a readiness promise, clears failures for retry, and loads only local Bravura WOFF2 through Vite. Use `vexflow/core` to avoid bundled-font defaults; no text font is needed for these symbols. Font credit and licence are in [ASSETS.md](ASSETS.md).
+- The displayed clef is percussion, but note construction uses treble-style keys for the product's positions. Force upward quarter-note stems; VexFlow supplies X heads and ledger lines. Hi-hat marks use `VexFlow.Glyphs.brassMuteOpen` / `brassMuteClosed`: pass glyph characters to `Articulation`, not glyph-name strings. `ao` is snap pizzicato, not an open circle.
+- The temporary “Inspect all 11 practice notes” gallery uses the same renderer as the preview. Keep this inspection path available for T13; the options legend comes in T10.
+- `npm test` uses Node's built-in runner and TypeScript stripping for behavior tests; it runs as part of `npm run check`.
 
 ## Audio
 
 - Use one shared AudioContext and reusable decoded sample buffers, with a fresh playback source for each strike so hits can overlap.
 - Create/resume audio directly from the sound-enable gesture. Handle suspension when returning from the background.
-- Track ringing open-hi-hat sounds together. Closing the pedal, striking it closed or resetting for the next prompt chokes them with a short fade to avoid clicks.
+- Track ringing open-hi-hat sounds together. Closing the pedal, striking it closed or resetting for the next practice note chokes them with a short fade to avoid clicks.
 - Use per-sound gain and a master mute; leave headroom for overlapping hits and release finished sources. Muting stops active and future sounds.
 
 See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) for short-sample playback and user-gesture activation, and [AudioBufferSourceNode](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode) for its single-use playback model.
@@ -55,7 +71,7 @@ See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/We
 1. Scaffold tooling with type checking; prototype notation, audio activation, overlapping hits and hi-hat choke.
 2. Kit and camera, including visible pedals in smaller windows.
 3. Picking, keyboard controls and feedback.
-4. Game loop, hi-hat state and next-prompt reset.
+4. Game loop, hi-hat state and reset for the next note.
 5. Audio integration, labels, accessibility and startup/recovery.
 6. Backdrop.
 7. Browser/touch checks and final notation review, then deploy. Drumsticks later.

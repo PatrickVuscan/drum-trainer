@@ -1,5 +1,7 @@
+import "./app.css";
 import { showLoadingStatus } from "../loading/status";
 import { supportsWebGL2 } from "../scene/support";
+import { mountNotationPrototype } from "../notation/prototype";
 import { createLifecycle } from "./lifecycle";
 
 type App = { dispose(): void };
@@ -23,11 +25,36 @@ export function startApp(): App {
     return lifecycle;
   }
 
-  showLoadingStatus(
-    status,
-    "ready",
-    "Application shell ready. The drum kit and notation are coming next.",
-  );
+  startNotationPreview(status, lifecycle);
 
   return lifecycle;
+}
+
+function startNotationPreview(
+  status: HTMLElement,
+  lifecycle: ReturnType<typeof createLifecycle>,
+): void {
+  const notationContainer = document.querySelector<HTMLElement>("#notation");
+  if (!notationContainer) throw new Error("The notation container is missing.");
+  const notation = mountNotationPrototype(notationContainer);
+  lifecycle.addCleanup(() => notation.dispose());
+  showLoadingStatus(status, "loading", "Loading notation font…");
+  void notation.ready.then(
+    () => {
+      if (lifecycle.signal.aborted) return;
+      showLoadingStatus(
+        status,
+        "ready",
+        "Notation ready. Inspect the symbols below; the drum kit is coming next.",
+      );
+    },
+    () => {
+      if (lifecycle.signal.aborted) return;
+      showLoadingStatus(
+        status,
+        "error",
+        "Notation could not load. Check your connection, then reload to retry.",
+      );
+    },
+  );
 }

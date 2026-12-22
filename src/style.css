@@ -34,30 +34,6 @@ body {
   margin: 0;
 }
 
-.app {
-  min-height: 100dvh;
-  display: grid;
-}
-
-.app > * {
-  grid-area: 1 / 1;
-}
-
-.app-header,
-.app-note {
-  z-index: 1;
-  margin: var(--space-medium);
-  pointer-events: none;
-}
-
-.app-header {
-  align-self: start;
-}
-
-.app-note {
-  align-self: end;
-}
-
 h1,
 h2,
 p {
@@ -70,40 +46,4 @@ h1 {
 
 h2 {
   font-size: var(--font-size-subheading);
-}
-
-.app-header p,
-.app-note {
-  color: var(--color-text-muted);
-}
-
-.practice-area {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: var(--overlay-clearance) var(--space-medium);
-  background: var(--color-surface);
-}
-
-.practice-placeholder {
-  max-width: var(--content-max-width);
-  text-align: center;
-}
-
-.practice-placeholder p {
-  margin-top: var(--space-small);
-}
-
-[data-state="error"] {
-  color: var(--color-error);
-}
-
-.app-note {
-  font-size: var(--font-size-small);
-}
-
-@media (forced-colors: active) {
-  [data-state="error"] {
-    color: CanvasText;
-  }
 }

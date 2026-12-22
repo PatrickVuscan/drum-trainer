@@ -1,0 +1,9 @@
+[data-state="error"] {
+  color: var(--color-error);
+}
+
+@media (forced-colors: active) {
+  [data-state="error"] {
+    color: CanvasText;
+  }
+}

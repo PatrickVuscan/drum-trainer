@@ -1,18 +1,21 @@
 export function createLifecycle() {
   const cleanups: (() => void)[] = [];
-  let disposed = false;
+  const controller = new AbortController();
+  const { signal } = controller;
 
   return {
+    signal,
     addCleanup(cleanup: () => void): void {
-      if (disposed) {
+      if (signal.aborted) {
         cleanup();
       } else {
         cleanups.push(cleanup);
       }
     },
-    dispose(): void {
-      if (disposed) return;
-      disposed = true;
+    dispose(this: void): void {
+      if (signal.aborted) return;
+      // Invalidate pending work and remove signal-bound listeners before cleanup.
+      controller.abort();
 
       // Release dependent resources first; one failure must not skip the rest.
       const errors: unknown[] = [];

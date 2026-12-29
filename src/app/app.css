@@ -14,11 +14,33 @@
 }
 
 .app-header {
-  padding: var(--space-medium) var(--space-medium) 0;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 var(--space-medium);
+  padding: var(--space-small) var(--space-medium);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.3rem var(--space-medium);
+  background: var(--color-background);
+}
+
+.app-header h1,
+.app-header p,
+.app-sound {
+  grid-column: 1;
+}
+
+.app-header .notation-preview {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+}
+
+.app-header .finish-selector {
+  grid-area: 1 / 3 / 2 / 4;
+  align-self: center;
+}
+
+.app-header .practice-options {
+  grid-area: 2 / 3 / 4 / 4;
+  align-self: center;
+  justify-content: end;
 }
 
 .app-header h1 {
@@ -53,12 +75,41 @@
   text-align: center;
 }
 
-@media (max-width: 46rem), (max-height: 32rem) and (orientation: landscape) {
+@media (max-width: 60rem), (max-height: 32rem) and (orientation: landscape) {
   .app-header {
-    padding-top: var(--space-small);
+    padding: 0.4rem 0.75rem;
+    column-gap: 0.5rem;
   }
 
   .app-header p {
     display: none;
+  }
+}
+
+@media (max-width: 42rem) {
+  .app-header h1 {
+    font-size: 1rem;
+  }
+
+  .app-header {
+    padding-inline: 0.4rem;
+  }
+}
+
+@media (width < 34rem) {
+  .app-header {
+    row-gap: 0;
+  }
+
+  .app-header h1 {
+    font-size: 0.875rem;
+  }
+}
+
+@media (width < 30rem) {
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
   }
 }

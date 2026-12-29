@@ -18,3 +18,13 @@
 .sound-control [role="status"] {
   color: var(--color-text-muted);
 }
+
+@media (width < 34rem) {
+  .sound-control {
+    gap: 0.25rem;
+  }
+
+  .sound-control button {
+    padding-inline: 0.4rem;
+  }
+}

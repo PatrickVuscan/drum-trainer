@@ -23,3 +23,7 @@ All recordings below are unmodified FLAC files, renamed locally under `public/au
 | `ride.flac`          | [`RideMic_D3_30_one-KDE4.flac`](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/Wilkinson%20Audio/Naked%20Drums/Samples/RideMic_D3_30_one-KDE4.flac)             |
 | `crash-1.flac`       | [`OH_D3_30_one-W5TF.flac`](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/Wilkinson%20Audio/Naked%20Drums/Samples/OH_D3_30_one-W5TF.flac)                       |
 | `crash-2.flac`       | [`OH_D3_30_one-2TAZ.flac`](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/Wilkinson%20Audio/Naked%20Drums/Samples/OH_D3_30_one-2TAZ.flac)                       |
+
+## Studio
+
+The [control room illustration](../src/scene/studio.svg) is original project artwork. The [floor texture](../src/scene/oak.jpg) is a resized, recompressed diffuse map from [Wooden Floor 02](https://polyhaven.com/a/wooden_floor_02) by Charlotte Baglioni and Rico Cilliers, via Poly Haven. [CC0](https://polyhaven.com/license) permits adaptation and redistribution without attribution.

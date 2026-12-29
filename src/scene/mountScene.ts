@@ -1,4 +1,5 @@
 import "./scene.css";
+import { mountStudio } from "./studio.ts";
 import {
   NeutralToneMapping,
   PCFShadowMap,
@@ -88,6 +89,13 @@ export function mountScene(
       if (!feedback) return;
       feedback.target.mesh.getWorldPosition(center).project(camera);
       ring.style.left = `${(center.x + 1) * 50}%`;
+      // Prefer the outer edge, flipping inward when the message would clip.
+      const x = ((center.x + 1) * container.clientWidth) / 2;
+      const clearance = message.offsetWidth + ring.offsetWidth / 2 + 6;
+      ring.classList.toggle(
+        "scene-feedback-left",
+        center.x < 0 ? x >= clearance : container.clientWidth - x < clearance,
+      );
       ring.style.top = `${(1 - center.y) * 50}%`;
     }
 
@@ -105,6 +113,8 @@ export function mountScene(
       }
     }
 
+    lifecycle.addCleanup(mountStudio(scene, render).dispose);
+
     // ResizeObserver also delivers the initial size before paint.
     const firstRender = Promise.withResolvers<void>();
     lifecycle.addCleanup(() => firstRender.resolve());
@@ -116,7 +126,11 @@ export function mountScene(
         renderer.setDrawingBufferSize(
           width,
           height,
-          Math.min(window.devicePixelRatio, 2),
+          Math.min(
+            window.devicePixelRatio,
+            2,
+            Math.sqrt(4_000_000 / (width * height)),
+          ),
         );
         world.frame(width / height);
         sized = true;
@@ -138,6 +152,7 @@ export function mountScene(
       setLabels: controls.setLabels,
       setAdditionalFeedback(this: void, visible: boolean) {
         ring.classList.toggle("scene-feedback-additional", visible);
+        positionFeedback();
       },
       setShellFinish(this: void, finish: ShellFinish) {
         if (lifecycle.signal.aborted) return;
@@ -154,6 +169,7 @@ export function mountScene(
       setFeedback(next: PracticeFeedback<HitTarget> | null) {
         if (lifecycle.signal.aborted || feedback === next) return;
         feedback = next;
+        controls.setFeedbackTarget(next?.target);
         ring.hidden = !feedback;
         if (feedback) {
           ring.dataset.result = feedback.result;

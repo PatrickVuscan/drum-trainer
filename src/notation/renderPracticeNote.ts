@@ -19,6 +19,9 @@ export function renderPracticeNote(
   container.replaceChildren();
   const renderer = new Renderer(container, Renderer.Backends.SVG);
   renderer.resize(220, 180);
+  // VexFlow sets inline dimensions on the container and SVG during resize.
+  container.style.removeProperty("width");
+  container.style.removeProperty("height");
   const context = renderer.getContext();
   const stave = new Stave(10, 65, 200)
     .addClef("percussion")
@@ -47,6 +50,8 @@ export function renderPracticeNote(
 
   const svg = container.querySelector("svg");
   if (!svg) throw new Error("Notation SVG was not created.");
+  svg.style.removeProperty("width");
+  svg.style.removeProperty("height");
   svg.setAttribute("viewBox", "0 0 220 180");
   svg.setAttribute("role", "img");
   // Keep the answer out of the practice note's accessible name.

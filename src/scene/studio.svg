@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="512" viewBox="0 0 2048 512">
+  <defs>
+    <linearGradient id="oak" x2="1" y2="0">
+      <stop stop-color="#613e2b"/><stop offset=".18" stop-color="#e0ad78"/>
+      <stop offset=".76" stop-color="#b88258"/><stop offset=".8" stop-color="#553320"/>
+      <stop offset=".84" stop-color="#211c1b"/>
+    </linearGradient>
+    <pattern id="slats" width="16" height="512" patternUnits="userSpaceOnUse">
+      <rect width="16" height="512" fill="url(#oak)"/>
+    </pattern>
+    <linearGradient id="felt" x2="0" y2="1">
+      <stop stop-color="#17191c"/><stop offset=".72" stop-color="#414244"/><stop offset="1" stop-color="#222327"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".3" y2="1">
+      <stop stop-color="#0c1218"/><stop offset=".7" stop-color="#334451"/><stop offset="1" stop-color="#17242b"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2="0" y2="1">
+      <stop stop-color="#150f0b" stop-opacity="0"/><stop offset="1" stop-color="#150f0b" stop-opacity=".84"/>
+    </linearGradient>
+    <radialGradient id="cone">
+      <stop stop-color="#101114"/><stop offset=".32" stop-color="#17191d"/><stop offset=".36" stop-color="#706963"/>
+      <stop offset=".85" stop-color="#242426"/><stop offset="1" stop-color="#07090b"/>
+    </radialGradient>
+    <pattern id="mixer" width="24" height="32" patternUnits="userSpaceOnUse">
+      <rect width="24" height="32" fill="#171c20"/>
+      <path stroke="#697780" d="M5 2v24M16 2v24"/>
+      <path stroke="#ffa550" stroke-width="4" d="M2 6h6M13 15h6"/>
+    </pattern>
+    <g id="monitor">
+      <rect width="82" height="124" fill="#101215" rx="6"/>
+      <circle cx="41" cy="29" r="13" fill="url(#cone)"/>
+      <circle cx="41" cy="81" r="35" fill="url(#cone)"/>
+      <circle cx="72" cy="116" r="2" fill="#9ff5eb"/>
+    </g>
+    <g id="panel">
+      <rect x="-6" y="6" width="192" height="388" fill="#160f0a" opacity=".7"/>
+      <rect width="180" height="380" fill="url(#felt)" rx="4"/>
+      <path stroke="#626063" d="M2 2v374"/>
+    </g>
+    <g id="bay">
+      <use href="#panel" x="54" y="46"/><use href="#panel" x="252" y="46"/>
+      <rect x="498" width="80" height="482" fill="#211f20"/>
+      <rect x="532" width="12" height="468" fill="#e8a45a"/>
+      <rect x="535" width="6" height="468" fill="#fff2c4"/>
+    </g>
+  </defs>
+  <rect width="2048" height="512" fill="url(#slats)"/>
+  <use href="#bay"/><use href="#bay" transform="translate(2048) scale(-1 1)"/>
+  <rect x="636" y="38" width="776" height="354" fill="#231a17"/>
+  <rect x="650" y="50" width="748" height="320" fill="url(#glass)" stroke="#120e0c" stroke-width="10"/>
+  <path stroke="#ffd894" stroke-width="6" d="M680 134h688"/>
+  <use href="#monitor" x="735" y="213"/><use href="#monitor" x="1231" y="213"/>
+  <rect x="873" y="249" width="302" height="88" fill="#12181c"/>
+  <rect x="838" y="308" width="372" height="62" fill="url(#mixer)"/>
+  <path fill="#c8ebff" opacity=".08" d="M785 55h116L740 365h-85v-68zm138 0h37L800 365h-37zM1220 55h140l-160 310h-140z"/>
+  <rect x="625" y="380" width="798" height="14" fill="#9e6945"/>
+  <rect y="282" width="2048" height="210" fill="url(#shadow)"/>
+  <rect y="482" width="2048" height="30" fill="#251f1d"/>
+  <rect y="482" width="2048" height="4" fill="#996543"/>
+  <rect y="505" width="2048" height="7" fill="#100f0d"/>
+</svg>

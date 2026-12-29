@@ -24,8 +24,8 @@ export function createScene() {
     const floorGeometry = new PlaneGeometry(200, 200);
     lifecycle.addCleanup(() => floorGeometry.dispose());
     const floorMaterial = new ShadowMaterial({
-      color: 0x03070c,
-      opacity: 0.32,
+      color: 0x25180f,
+      opacity: 0.42,
     });
     lifecycle.addCleanup(() => floorMaterial.dispose());
     const floor = new Mesh(floorGeometry, floorMaterial);
@@ -47,7 +47,7 @@ export function createScene() {
     });
     light.shadow.normalBias = 0.014;
     light.shadow.radius = 4;
-    const rim = new DirectionalLight(0xc5dfff, 1.1);
+    const rim = new DirectionalLight(0xffefd8, 1.05);
     rim.position.set(3, 4, -4);
     lifecycle.addCleanup(() => rim.dispose());
     lifecycle.addCleanup(() => light.dispose());

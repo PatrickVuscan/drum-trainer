@@ -58,7 +58,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | T09 | Integrate audio with practice                     | DIRECT     | Done   |
 | T10 | Options, legend and accessible interaction        | DIRECT     | Done   |
 | T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Done   |
-| T12 | Studio backdrop and scene polish                  | DIRECT     | Todo   |
+| T12 | Studio backdrop and scene polish                  | DIRECT     | Done   |
 | T13 | Browser/device validation and notation review     | DIRECT     | Todo   |
 | T14 | Static deployment and deployed checks             | DIRECT     | Todo   |
 | T15 | Optional drumstick/pedal animation                | DIRECT     | Todo   |
@@ -197,4 +197,5 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
 - **T09:** replaced the audio prototype with a header sound control and one shared audio instance. Kit strikes play through scoring lockout, and pedal close, closed strikes and note advancement choke open hi-hat voices. Silent practice remains available through audio load errors and retries.
 - **T10:** added optional kit labels, a collapsible 11-note legend, and Auto/On/Off text and symbol feedback. Tab and Enter/Space activate the same kit commands as pointer picking. The live region reports correctness in every feedback mode. Screen reader testing remains for T13.
 - **T11:** added in-page recovery for renderer and notation failures. Retry rebuilds practice while preserving settings and audio. Tight layouts pause kit input and keep resize guidance visible when the app is taller than the viewport. Returning to the tab reconciles elapsed feedback, and audio retries refetch samples that failed to decode.
+- **T12:** added an original studio wall and [CC0 wood floor](ASSETS.md#studio) aligned with the camera and shadow receiver. Practice keeps its gradient fallback if either image fails. Warmed the lighting, capped rendering resolution and adjusted the staff, controls, labels and feedback for smaller layouts.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.

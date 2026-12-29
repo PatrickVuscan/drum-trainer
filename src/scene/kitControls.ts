@@ -41,6 +41,7 @@ export function mountKitControls(
     button.type = "button";
     button.disabled = true;
     button.className = "scene-kit-control";
+    button.dataset.target = target.id;
     button.textContent = labels[target.id];
     button.addEventListener("click", () => activate?.(target), {
       signal: lifecycle.signal,
@@ -67,6 +68,14 @@ export function mountKitControls(
     },
     setLabels(this: void, visible: boolean) {
       group.classList.toggle("scene-kit-controls-labelled", visible);
+    },
+    setFeedbackTarget(target: HitTarget | undefined) {
+      for (const control of controls) {
+        control.button.classList.toggle(
+          "scene-kit-struck",
+          control.target === target,
+        );
+      }
     },
     setHiHatState,
     position() {

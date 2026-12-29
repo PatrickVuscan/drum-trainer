@@ -26,11 +26,24 @@ export function createPractice<Target>(
   let noteIndex = Math.floor(random() * PRACTICE_NOTES.length);
   let hiHatState: HiHatState = "closed";
   let feedback: PracticeFeedback<Target> | null = null;
+  let feedbackDeadline = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   lifecycle.addCleanup(() => clearTimeout(timer));
 
   function publish() {
     onChange({ note: PRACTICE_NOTES[noteIndex]!, hiHatState, feedback });
+  }
+
+  function finishFeedback(expected: PracticeFeedback<Target>) {
+    if (lifecycle.signal.aborted || feedback !== expected) return;
+    clearTimeout(timer);
+    feedback = null;
+    if (expected.result === "correct") {
+      const index = Math.floor(random() * (PRACTICE_NOTES.length - 1));
+      noteIndex = index >= noteIndex ? index + 1 : index;
+      hiHatState = "closed";
+    }
+    publish();
   }
 
   publish();
@@ -49,17 +62,12 @@ export function createPractice<Target>(
       };
       clearTimeout(timer);
       feedback = nextFeedback;
-      timer = setTimeout(() => {
-        if (lifecycle.signal.aborted || feedback !== nextFeedback) return;
-        feedback = null;
-        if (correct) {
-          const index = Math.floor(random() * (PRACTICE_NOTES.length - 1));
-          noteIndex = index >= noteIndex ? index + 1 : index;
-          hiHatState = "closed";
-        }
-        publish();
-      }, 1000);
+      feedbackDeadline = Date.now() + 1000;
+      timer = setTimeout(() => finishFeedback(nextFeedback), 1000);
       publish();
+    },
+    reconcileFeedback() {
+      if (feedback && Date.now() >= feedbackDeadline) finishFeedback(feedback);
     },
     toggleHiHat() {
       if (lifecycle.signal.aborted) return;

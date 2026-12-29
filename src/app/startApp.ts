@@ -3,7 +3,7 @@ import type { HiHatState, PracticeNote } from "../domain/practiceNotes.ts";
 import type { HitTarget } from "../scene/kit/createKit.ts";
 import { mountPointerPicking } from "../input/pointerPicking.ts";
 import "./app.css";
-import { showLoadingStatus } from "../loading/status.ts";
+import { mountLoadingStatus } from "../loading/status.ts";
 import { mountNotationView } from "../notation/mountNotationView.ts";
 import { createLifecycle } from "./lifecycle.ts";
 import { createDrumAudio } from "../audio/audio.ts";
@@ -12,30 +12,26 @@ import { mountSoundControl } from "../ui/soundControl.ts";
 import { mountFinishSelector } from "../ui/finishSelector.ts";
 import { mountPracticeOptions } from "../ui/practiceOptions.ts";
 import { mountScene } from "../scene/mountScene.ts";
+import { DEFAULT_FINISH } from "../scene/kit/colors.ts";
 import { createLogger } from "../lib/logger.ts";
 
 const logger = createLogger("app/startApp.ts");
 
 type App = { dispose(): void };
 
+function requireElement<T extends HTMLElement>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`Missing application element: ${selector}`);
+  return element;
+}
+
 export function startApp(): App {
-  const status = document.querySelector<HTMLElement>("#loading-status");
-
-  if (!status) {
-    throw new Error("The application loading status is missing.");
-  }
-  const audioContainer = document.querySelector<HTMLElement>("#sound-control");
-  if (!audioContainer) throw new Error("The audio container is missing.");
-  const notationContainer = document.querySelector<HTMLElement>("#notation");
-  if (!notationContainer) throw new Error("The notation container is missing.");
-  const sceneContainer = document.querySelector<HTMLElement>("#scene-preview");
-  if (!sceneContainer) throw new Error("The scene container is missing.");
-
-  const preview = document.querySelector<HTMLDivElement>("#practice-note");
-  if (!preview) throw new Error("The practice note container is missing.");
-
-  const header = document.querySelector<HTMLElement>(".app-header");
-  if (!header) throw new Error("The app header is missing.");
+  const status = requireElement("#loading-status");
+  const audioContainer = requireElement("#sound-control");
+  const notationContainer = requireElement("#notation");
+  const sceneContainer = requireElement("#scene-preview");
+  const preview = requireElement<HTMLDivElement>("#practice-note");
+  const header = requireElement(".app-header");
 
   const lifecycle = createLifecycle();
   try {
@@ -43,34 +39,113 @@ export function startApp(): App {
     lifecycle.addCleanup(audio.dispose);
     lifecycle.addCleanup(mountSoundControl(audioContainer, audio).dispose);
 
-    let scene: ReturnType<typeof mountScene>;
-    try {
-      scene = mountScene(sceneContainer);
-      lifecycle.addCleanup(scene.dispose);
-    } catch (error) {
-      logger.error("Scene initialization failed.", error);
-      showLoadingStatus(
-        status,
-        "error",
-        "The 3D preview requires WebGL 2. Try a current browser with hardware acceleration enabled, then reload this page.",
-      );
-      return lifecycle;
-    }
+    const loading = mountLoadingStatus(status);
+    lifecycle.addCleanup(loading.dispose);
 
-    const selector = mountFinishSelector(header, scene.setShellFinish);
-    lifecycle.addCleanup(selector.dispose);
+    let attempt: ReturnType<typeof createLifecycle> | undefined;
+    let scene: ReturnType<typeof mountScene> | undefined;
+    let finish = DEFAULT_FINISH;
+    let labels = false;
+    let additionalFeedback = false;
+    let practiceReady = false;
+    let usableLayout = true;
+    lifecycle.addCleanup(() => attempt?.dispose());
 
     lifecycle.addCleanup(
-      mountPracticeOptions(header, scene.setLabels, scene.setAdditionalFeedback)
-        .dispose,
+      mountFinishSelector(header, (value) => {
+        finish = value;
+        scene?.setShellFinish(value);
+      }).dispose,
+    );
+    lifecycle.addCleanup(
+      mountPracticeOptions(
+        header,
+        (value) => {
+          labels = value;
+          scene?.setLabels(value);
+        },
+        (value) => {
+          additionalFeedback = value;
+          scene?.setAdditionalFeedback(value);
+        },
+      ).dispose,
     );
 
-    const notation = mountNotationView(preview, notationContainer);
-    lifecycle.addCleanup(notation.dispose);
-    showLoadingStatus(status, "loading", "Loading kit and notation…");
-    void Promise.all([scene.ready, notation.ready])
-      .then(() => {
-        if (lifecycle.signal.aborted) return;
+    function updateLayout() {
+      if (lifecycle.signal.aborted || !practiceReady) return;
+      const bounds = sceneContainer.getBoundingClientRect();
+      usableLayout =
+        bounds.width >= 320 &&
+        (bounds.width >= 480 || bounds.width >= window.innerHeight) &&
+        bounds.height >= 160 &&
+        window.innerHeight >= 280;
+      sceneContainer.inert = !usableLayout;
+      loading.show(
+        usableLayout ? "ready" : "guidance",
+        usableLayout
+          ? ""
+          : "Rotate to landscape or enlarge the window to use the kit.",
+      );
+    }
+
+    const layoutObserver = new ResizeObserver(updateLayout);
+    layoutObserver.observe(sceneContainer);
+    lifecycle.addCleanup(() => {
+      layoutObserver.disconnect();
+      sceneContainer.inert = false;
+    });
+    window.addEventListener("resize", updateLayout, {
+      signal: lifecycle.signal,
+    });
+
+    async function loadPractice() {
+      const current = createLifecycle();
+      attempt = current;
+      practiceReady = false;
+      sceneContainer.inert = true;
+      loading.show("loading", "Loading kit and notation…");
+      let failureMessage =
+        "The 3D kit is unavailable. Check that your browser supports WebGL 2 and has hardware acceleration enabled.";
+
+      function fail(error: unknown) {
+        if (current.signal.aborted) return;
+        logger.error("Practice became unavailable.", error);
+        practiceReady = false;
+        sceneContainer.inert = true;
+        scene = undefined;
+        try {
+          current.dispose();
+        } catch (cleanupError) {
+          logger.error("Practice cleanup failed.", cleanupError);
+        }
+        loading.show("error", failureMessage, () => void loadPractice());
+      }
+
+      try {
+        const mountedScene = mountScene(sceneContainer, (error) => {
+          failureMessage =
+            "The 3D kit stopped rendering. Retry to restart the kit.";
+          fail(error);
+        });
+        scene = mountedScene;
+        current.addCleanup(mountedScene.dispose);
+        mountedScene.setShellFinish(finish);
+        mountedScene.setLabels(labels);
+        mountedScene.setAdditionalFeedback(additionalFeedback);
+        const notation = mountNotationView(preview, notationContainer);
+        current.addCleanup(notation.dispose);
+
+        await Promise.all([
+          mountedScene.ready,
+          notation.ready.catch((error: unknown) => {
+            if (!current.signal.aborted) {
+              failureMessage =
+                "The drum notation could not load. Check your connection and retry.";
+              fail(error);
+            }
+          }),
+        ]);
+        if (current.signal.aborted) return;
 
         let displayedNote: PracticeNote | undefined;
         let displayedHiHat: HiHatState = "closed";
@@ -87,15 +162,16 @@ export function startApp(): App {
               displayedNote = note;
             }
             if (hiHatState !== displayedHiHat) {
-              scene.setHiHatState(hiHatState);
+              mountedScene.setHiHatState(hiHatState);
               displayedHiHat = hiHatState;
             }
-            scene.setFeedback(feedback);
+            mountedScene.setFeedback(feedback);
           },
         );
-        lifecycle.addCleanup(practice.dispose);
+        current.addCleanup(practice.dispose);
 
         function activateTarget(target: HitTarget) {
+          if (current.signal.aborted || !practiceReady || !usableLayout) return;
           const { action } = target;
           if (action.type === "toggle-hi-hat") practice.toggleHiHat();
           else {
@@ -107,28 +183,36 @@ export function startApp(): App {
           }
         }
         const picking = mountPointerPicking(
-          scene.canvas,
-          scene.camera,
-          scene.hitTargets,
+          mountedScene.canvas,
+          mountedScene.camera,
+          mountedScene.hitTargets,
           activateTarget,
         );
-        lifecycle.addCleanup(picking.dispose);
-        scene.connectKitControls(activateTarget);
-        showLoadingStatus(status, "ready", "");
-        status.hidden = true;
-        lifecycle.addCleanup(() => {
-          status.hidden = false;
-        });
-      })
-      .catch((error: unknown) => {
-        if (lifecycle.signal.aborted) return;
-        logger.error("Practice initialization failed.", error);
-        showLoadingStatus(
-          status,
-          "error",
-          "The kit or notation could not load. Check your connection and WebGL support, then reload to retry.",
+        current.addCleanup(picking.dispose);
+        mountedScene.connectKitControls(activateTarget);
+        document.addEventListener(
+          "visibilitychange",
+          () => {
+            if (!document.hidden) practice.reconcileFeedback();
+          },
+          { signal: current.signal },
         );
-      });
+        practiceReady = true;
+        updateLayout();
+      } catch (error) {
+        fail(error);
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.hidden) audio.stopPlayback();
+        else audio.reconcileSuspension();
+      },
+      { signal: lifecycle.signal },
+    );
+    void loadPractice();
     return lifecycle;
   } catch (error) {
     try {

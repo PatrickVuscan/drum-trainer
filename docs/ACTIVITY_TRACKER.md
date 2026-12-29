@@ -57,7 +57,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | T08 | Practice state, feedback and hi-hat rules         | DIRECT     | Done   |
 | T09 | Integrate audio with practice                     | DIRECT     | Done   |
 | T10 | Options, legend and accessible interaction        | DIRECT     | Done   |
-| T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Todo   |
+| T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Done   |
 | T12 | Studio backdrop and scene polish                  | DIRECT     | Todo   |
 | T13 | Browser/device validation and notation review     | DIRECT     | Todo   |
 | T14 | Static deployment and deployed checks             | DIRECT     | Todo   |
@@ -174,7 +174,7 @@ After T01–T14 are Done and the user has learned Three.js directly, optionally 
 - **Notation prototype —** `prepareNotation()` exposes local Bravura readiness; the collapsible gallery renders every canonical practice note with the shared SVG renderer. Use glyph characters for hi-hat articulations, not glyph-name strings; font setup and API details are in [technical notes](TECH_NOTES.md#notation).
 - **Shared identities differ:** 11 practice notes do not mean 11 distinct meshes. Open/closed hi-hat share a cymbal, kick has two strike targets, and the hi-hat pedal is never an answer.
 - **Independent readiness:** kit and notation gate scoring; audio and backdrop must not block silent practice. Audio context creation belongs in the enable gesture, not a later load callback.
-- **Audio prototype —** all 11 unmodified Naked Drums FLAC samples decode in Chromium; source mapping, CC BY attribution and public licence are in [ASSETS.md](ASSETS.md#drum-samples). Production browser checks confirmed 20 overlapping sources, mute/choke cleanup and recovery from a failed sample request. Offline rendering confirmed the hi-hat fade reaches silence. Listening and other browser/device checks remain part of T13. T11 should refetch failed decodes on retry because cached corrupt bytes cannot recover.
+- **Audio prototype —** all 11 unmodified Naked Drums FLAC samples decode in Chromium; source mapping, CC BY attribution and public licence are in [ASSETS.md](ASSETS.md#drum-samples). Production browser checks confirmed 20 overlapping sources, mute/choke cleanup and recovery from a failed sample request. Offline rendering confirmed the hi-hat fade reaches silence. Listening and other browser/device checks remain part of T13.
 - **Feedback ownership:** retries remain immediate after a wrong hit. A correct hit locks scoring only; sound and pedal actions remain active. Reset/choke the hi-hat at the next practice note.
 - **Learning boundary:** T04, T05 and T07 are interactive. An agent reaching one should start the lesson and wait for participation rather than treating it as an ordinary coding task.
 
@@ -196,4 +196,5 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
 - **T08:** connected the practice staff, pointer targets, hi-hat state and feedback rings once the kit and notation are ready. Practice draws without immediate repeats, permits rapid retries, locks scoring after a correct hit and closes the hi-hat on advancement. Feedback timers are scoped to the current result.
 - **T09:** replaced the audio prototype with a header sound control and one shared audio instance. Kit strikes play through scoring lockout, and pedal close, closed strikes and note advancement choke open hi-hat voices. Silent practice remains available through audio load errors and retries.
 - **T10:** added optional kit labels, a collapsible 11-note legend, and Auto/On/Off text and symbol feedback. Tab and Enter/Space activate the same kit commands as pointer picking. The live region reports correctness in every feedback mode. Screen reader testing remains for T13.
+- **T11:** added in-page recovery for renderer and notation failures. Retry rebuilds practice while preserving settings and audio. Tight layouts pause kit input and keep resize guidance visible when the app is taller than the viewport. Returning to the tab reconciles elapsed feedback, and audio retries refetch samples that failed to decode.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.

@@ -80,3 +80,33 @@ test("each note accepts its canonical strike, including the hi-hat state at impa
     practice.dispose();
   }
 });
+
+test("returning after feedback expires advances once before the delayed timer", (t) => {
+  let now = 0;
+  let timeout;
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(globalThis, "setTimeout", (callback) => {
+    timeout = callback;
+  });
+
+  const states = [];
+  const practice = createPractice(
+    (state) => states.push(state),
+    () => 0,
+  );
+  practice.strike("kick", "kick-pedal");
+
+  now = 500;
+  practice.reconcileFeedback();
+  assert.equal(states.at(-1).feedback.result, "correct");
+
+  now = 1500;
+  practice.reconcileFeedback();
+  assert.equal(states.at(-1).note.id, "snare");
+  assert.equal(states.at(-1).feedback, null);
+  const count = states.length;
+  timeout();
+  practice.reconcileFeedback();
+  assert.equal(states.length, count);
+  practice.dispose();
+});

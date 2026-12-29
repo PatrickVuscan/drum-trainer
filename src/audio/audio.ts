@@ -18,6 +18,12 @@ type Dependencies = {
   fetchSample?: typeof fetch;
 };
 
+async function finishBatch(jobs: Promise<unknown>[]) {
+  const results = await Promise.allSettled(jobs);
+  const failure = results.find((result) => result.status === "rejected");
+  if (failure) throw failure.reason;
+}
+
 export function createDrumAudio(
   samples: Record<PracticeNoteId, SampleDefinition>,
   {
@@ -33,6 +39,7 @@ export function createDrumAudio(
   const ids = Object.keys(samples) as PracticeNoteId[];
   let context: AudioContext | undefined;
   let master: GainNode | undefined;
+  let retryDownloads = false;
   let downloads: Promise<void> | undefined;
   let enabling: Promise<void> | undefined;
   let status: AudioStatus = { phase: "off", muted: true };
@@ -62,23 +69,23 @@ export function createDrumAudio(
 
   function prefetch(): Promise<void> {
     if (lifecycle.signal.aborted) return Promise.resolve();
-    downloads ??= Promise.all(
+    downloads ??= finishBatch(
       ids.map(async (id) => {
-        if (bytes.has(id)) return;
+        if (bytes.has(id) || buffers.has(id)) return;
         const response = await fetchSample(samples[id].url, {
           signal: lifecycle.signal,
+          cache: retryDownloads ? "reload" : "default",
         });
         if (!response.ok)
           throw new Error(`Sample request failed (${id}): ${response.status}`);
         const data = await response.arrayBuffer();
         if (!lifecycle.signal.aborted) bytes.set(id, data);
       }),
-    )
-      .then(() => undefined)
-      .catch((error: unknown) => {
-        downloads = undefined;
-        throw error;
-      });
+    ).catch((error: unknown) => {
+      downloads = undefined;
+      retryDownloads = true;
+      throw error;
+    });
     return downloads;
   }
 
@@ -102,6 +109,13 @@ export function createDrumAudio(
     publish({ muted: true });
   }
 
+  function reconcileSuspension() {
+    if (context?.state !== "running" && status.phase === "ready") {
+      mute();
+      publish({ phase: "suspended" });
+    }
+  }
+
   // Call directly from the gesture: context creation and resume precede any await.
   function enable(): Promise<void> {
     if (lifecycle.signal.aborted) return Promise.resolve();
@@ -112,23 +126,16 @@ export function createDrumAudio(
         master = context.createGain();
         master.gain.value = 0;
         master.connect(context.destination);
-        context.addEventListener(
-          "statechange",
-          () => {
-            if (context?.state !== "running" && status.phase === "ready") {
-              mute();
-              publish({ phase: "suspended" });
-            }
-          },
-          { signal: lifecycle.signal },
-        );
+        context.addEventListener("statechange", reconcileSuspension, {
+          signal: lifecycle.signal,
+        });
       }
       const activeContext = context;
       const resumed = activeContext.resume();
       publish({ phase: "loading", muted: false });
       enabling = Promise.all([resumed, prefetch()])
         .then(async () => {
-          await Promise.all(
+          await finishBatch(
             ids.map(async (id) => {
               if (buffers.has(id) || lifecycle.signal.aborted) return;
               const data = bytes.get(id);
@@ -138,6 +145,9 @@ export function createDrumAudio(
               try {
                 buffer = await activeContext.decodeAudioData(data.slice(0));
               } catch (cause) {
+                bytes.delete(id);
+                downloads = undefined;
+                retryDownloads = true;
                 throw new Error(`Sample decoding failed (${id}).`, { cause });
               }
               if (!lifecycle.signal.aborted) buffers.set(id, buffer);
@@ -236,6 +246,8 @@ export function createDrumAudio(
     mute,
     strike,
     chokeHiHat,
+    stopPlayback: stopAll,
+    reconcileSuspension,
     getStatus: (): AudioStatus => ({ ...status }),
     subscribe(listener: (status: AudioStatus) => void) {
       if (lifecycle.signal.aborted) return () => undefined;

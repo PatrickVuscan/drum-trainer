@@ -10,20 +10,23 @@ import type { ShellFinish } from "./kit/colors.ts";
 import type { HiHatState } from "../domain/practiceNotes.ts";
 import { createStudioEnvironment } from "./createStudioEnvironment.ts";
 import { createScene } from "./createScene.ts";
-import { createLogger } from "../lib/logger.ts";
 
 import type { PracticeFeedback } from "../practice/createPractice.ts";
 import { mountKitControls } from "./kitControls.ts";
 import type { HitTarget } from "./kit/createKit.ts";
 
-const logger = createLogger("scene/mountScene.ts");
-
-export function mountScene(container: HTMLElement) {
+export function mountScene(
+  container: HTMLElement,
+  onFailure: (error: unknown) => void,
+) {
   const lifecycle = createLifecycle();
 
   try {
     const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-    lifecycle.addCleanup(() => renderer.dispose());
+    lifecycle.addCleanup(() => {
+      renderer.dispose();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+    });
     renderer.toneMapping = NeutralToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -43,6 +46,13 @@ export function mountScene(container: HTMLElement) {
     renderer.shadowMap.needsUpdate = true;
 
     const canvas = renderer.domElement;
+    canvas.addEventListener(
+      "webglcontextlost",
+      () => {
+        onFailure(new Error("WebGL context lost."));
+      },
+      { signal: lifecycle.signal },
+    );
     canvas.className = "scene-canvas";
     canvas.setAttribute("role", "img");
     canvas.setAttribute(
@@ -81,11 +91,18 @@ export function mountScene(container: HTMLElement) {
       ring.style.top = `${(1 - center.y) * 50}%`;
     }
 
+    let sized = false;
     function render() {
-      if (lifecycle.signal.aborted) return;
-      renderer.render(scene, camera);
-      controls.position();
-      positionFeedback();
+      if (lifecycle.signal.aborted || !sized) return;
+      try {
+        renderer.render(scene, camera);
+        controls.position();
+        positionFeedback();
+      } catch (error) {
+        queueMicrotask(() => {
+          if (!lifecycle.signal.aborted) onFailure(error);
+        });
+      }
     }
 
     // ResizeObserver also delivers the initial size before paint.
@@ -102,11 +119,11 @@ export function mountScene(container: HTMLElement) {
           Math.min(window.devicePixelRatio, 2),
         );
         world.frame(width / height);
+        sized = true;
         render();
         firstRender.resolve();
       } catch (error) {
-        logger.error("Scene resize failed.", error);
-        firstRender.reject(error);
+        onFailure(error);
       }
     });
     lifecycle.addCleanup(() => observer.disconnect());

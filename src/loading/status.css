@@ -7,3 +7,15 @@
     color: CanvasText;
   }
 }
+
+.loading-status {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: max(0px, var(--app-min-height, 0px) - 100dvh);
+  background: var(--color-background);
+}
+
+.loading-status button {
+  margin-block-start: var(--space-small);
+}

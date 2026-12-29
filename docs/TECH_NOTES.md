@@ -24,7 +24,7 @@ Use supported Node LTS and current, patched packages when building. Package file
 - Keep component CSS with its owning module and import it there. Global CSS contains only shared tokens, resets and base typography; prefix component selectors by module.
 - Keep state with the module that owns its behavior: practice owns practice notes/feedback/hi-hat state, loading owns required-resource readiness, audio owns playback readiness, and UI owns preferences. The shell's `data-state` attribute is only a presentation marker, not a shared state store.
 - Connect module commands and outcomes in startup composition. Render DOM and scene feedback from the same authoritative outcomes; do not infer practice state from attributes or meshes. Introduce a small subscription API only when multiple consumers need it, rather than a global context/store upfront. Keep per-frame scene updates local to the scene.
-- `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown disconnects its resize observer, removes the canvas and releases owned GPU resources; retain this contract for retries in T11.
+- `startApp()` returns `dispose()`; register module teardown with its lifecycle when resources are created. Vite hot reload calls disposal. Scene teardown disconnects its resize observer, removes the canvas and releases owned GPU resources; Each practice retry disposes its scene, notation, input and practice state before rebuilding them. Audio and preferences live across retries.
 
 ### Lifecycle ownership
 
@@ -98,7 +98,7 @@ See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/We
 - Show loading status immediately. Check WebGL 2 support and handle renderer failure or context loss with a useful recovery message. See [Three.js renderer requirements](https://threejs.org/docs/pages/WebGLRenderer.html).
 - Wait for the kit and notation fonts before enabling scoring. Self-host fonts and use UTF-8 HTML; see [VexFlow setup](https://github.com/vexflow/vexflow#quick-start). Offer retry for required resources; a failed backdrop should not block practice.
 - Fetch samples early and decode after the sound-enable gesture creates the audio context. Show audio readiness separately; offer retry or silent practice on failure. Do not rely on a later load callback retaining user activation.
-- Prevent duplicate initialization during retries. On resize/orientation changes, reframe the kit and update picking; show guidance if the layout is unusable. On returning from the background, reconcile audio and feedback timers without surprise playback or duplicate transitions.
+- Prevent duplicate initialization during retries. On resize/orientation changes, reframe the kit and update picking; show guidance if the layout is unusable. Hide-time cleanup stops active voices. On return, reconcile audio suspension and finish expired feedback once, even if its timer was throttled.
 
 ## Suggested order
 

@@ -115,7 +115,7 @@
   inset-inline: auto calc(100% + 0.35rem);
 }
 
-@container (height < 26rem) {
+@container (height < 32rem) {
   .scene-kit-control {
     padding-inline: 0.18rem;
   }
@@ -139,7 +139,7 @@
   }
 }
 
-@container (height < 13rem) {
+@container (height < 16rem) {
   .scene-kit-control[data-target="hi-hat"],
   .scene-kit-control[data-target="crash-1"] {
     transform: translate(-85%, -70%);

@@ -9,7 +9,7 @@ Practice reading drum notation by matching a written note to a piece of the kit.
 - The practice area fills the browser window edge to edge, with notation and controls overlaid on the scene.
 - A 3D drum kit seen from the drummer’s throne (right-handed, fixed camera), modeled loosely on an e-kit with four toms.
 - A short staff with a percussion clef floating above the kit, showing one note.
-- A recording-studio backdrop: light wood, tasteful, with open floor in front of the kit for a keyboardist, bassist or guitarist, and singer. No musicians in v1.
+- A deep recording studio with light wood and open floor. Angle the keyboard, guitar and bass toward the open center of the jam circle. Connect them and the vocal mic to the amps. Equipment is decorative. No musicians in v1.
 - Toggles for piece labels (off by default) and sound (off until the user enables it).
 - An accessibility setting for additional correctness symbols and text; see Accessibility below.
 - Desktop and laptop first; landscape touch should work. Portrait phones are out of scope.

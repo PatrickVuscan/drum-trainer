@@ -113,7 +113,12 @@ export function mountScene(
       }
     }
 
-    lifecycle.addCleanup(mountStudio(scene, render).dispose);
+    lifecycle.addCleanup(
+      mountStudio(scene, () => {
+        renderer.shadowMap.needsUpdate = true;
+        render();
+      }).dispose,
+    );
 
     // ResizeObserver also delivers the initial size before paint.
     const firstRender = Promise.withResolvers<void>();

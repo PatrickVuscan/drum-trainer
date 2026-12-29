@@ -3,18 +3,17 @@ import {
   HemisphereLight,
   Mesh,
   ShadowMaterial,
-  PerspectiveCamera,
   PlaneGeometry,
   Scene,
 } from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
 import { createKit } from "./kit/createKit.ts";
-import { frameKit } from "./framing.ts";
+import { createThroneCamera, frameKit } from "./framing.ts";
 
 export function createScene() {
   const lifecycle = createLifecycle();
   const scene = new Scene();
-  const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+  const camera = createThroneCamera();
 
   try {
     const kit = createKit();
@@ -34,19 +33,21 @@ export function createScene() {
     scene.add(floor);
 
     const light = new DirectionalLight(0xffebd1, 2.05);
-    light.position.set(-4, 7, 2);
+    light.position.set(-8, 14, 0);
+    light.target.position.z = -4;
+    scene.add(light.target);
     light.castShadow = true;
     light.shadow.mapSize.set(2048, 2048);
     Object.assign(light.shadow.camera, {
-      left: -5,
-      right: 5,
-      top: 5,
-      bottom: -5,
+      left: -11,
+      right: 11,
+      top: 11,
+      bottom: -11,
       near: 0.5,
-      far: 20,
+      far: 32,
     });
     light.shadow.normalBias = 0.014;
-    light.shadow.radius = 4;
+    light.shadow.radius = 2;
     const rim = new DirectionalLight(0xffefd8, 1.05);
     rim.position.set(3, 4, -4);
     lifecycle.addCleanup(() => rim.dispose());

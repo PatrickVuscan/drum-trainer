@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Mesh, PerspectiveCamera, Vector3 } from "three";
+import { Mesh, Raycaster, Vector3 } from "three";
 import { PRACTICE_NOTES } from "../src/domain/practiceNotes.ts";
-import { frameKit } from "../src/scene/framing.ts";
+import { createThroneCamera, frameKit } from "../src/scene/framing.ts";
 import { createKit } from "../src/scene/kit/createKit.ts";
 
 // Contract for the next input module: decoration never enters this registry.
@@ -66,7 +66,7 @@ test("opening and resetting hi-hat moves its target with the top cymbal, without
 test("fixed throne framing keeps every mesh and both pedals inside landscape and narrower views", () => {
   const kit = createKit();
   try {
-    const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    const camera = createThroneCamera();
     for (const state of ["closed", "open"]) {
       kit.setHiHatState(state);
       for (const aspect of [2.8, 16 / 9, 4 / 3, 1, 0.8]) {
@@ -88,6 +88,33 @@ test("fixed throne framing keeps every mesh and both pedals inside landscape and
             }
           }
         });
+      }
+    }
+  } finally {
+    kit.dispose();
+  }
+});
+
+test("the center of every piece and pedal picks the intended target after reframing", () => {
+  const kit = createKit();
+  try {
+    const camera = createThroneCamera();
+    const ray = new Raycaster();
+    const targets = kit.hitTargets.map(({ mesh }) => mesh);
+    for (const aspect of [2.8, 16 / 9, 4 / 3, 1, 0.8]) {
+      frameKit(camera, kit.group, aspect);
+      for (const state of ["open", "closed"]) {
+        kit.setHiHatState(state);
+        kit.group.updateMatrixWorld();
+        for (const { id, mesh } of kit.hitTargets) {
+          const center = mesh.getWorldPosition(new Vector3()).project(camera);
+          ray.setFromCamera(center, camera);
+          const [hit] = ray.intersectObjects(targets, false);
+          assert.ok(
+            hit?.object === mesh,
+            `${id} at aspect ${aspect} with hi-hat ${state}`,
+          );
+        }
       }
     }
   } finally {

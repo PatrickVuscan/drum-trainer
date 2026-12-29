@@ -26,4 +26,6 @@ All recordings below are unmodified FLAC files, renamed locally under `public/au
 
 ## Studio
 
-The [control room illustration](../src/scene/studio.svg) is original project artwork. The [floor texture](../src/scene/oak.jpg) is a resized, recompressed diffuse map from [Wooden Floor 02](https://polyhaven.com/a/wooden_floor_02) by Charlotte Baglioni and Rico Cilliers, via Poly Haven. [CC0](https://polyhaven.com/license) permits adaptation and redistribution without attribution.
+The [control room illustration](../src/scene/studio.svg) is original project artwork. The [guitar and bass](../src/scene/guitar.ts) use original geometry and procedurally painted finishes. The [guitar](https://rvb-img.reverb.com/i/s--1PgDxmAs--/quality=medium-low,height=800,width=800,fit=contain/zqbiowdwylvjtharscmm.jpg), [bass](https://media.guitarcenter.com/is/image/MMGS7/M20443000002000-00-260x260.jpg) and [condenser microphone](https://m.media-amazon.com/images/I/617MhJ1QbCL.jpg) photos served as visual references only. No reference photos are bundled.
+
+The [floor texture](../src/scene/oak.jpg) is a resized, recompressed diffuse map from [Wooden Floor 02](https://polyhaven.com/a/wooden_floor_02) by Charlotte Baglioni and Rico Cilliers, via Poly Haven. [CC0](https://polyhaven.com/license) permits adaptation and redistribution without attribution.

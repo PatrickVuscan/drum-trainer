@@ -9,6 +9,7 @@ import {
 } from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
 import { createLogger } from "../lib/logger.ts";
+import { createBackline } from "./createBackline.ts";
 import floorUrl from "./oak.jpg";
 import wallUrl from "./studio.svg?no-inline";
 
@@ -55,9 +56,11 @@ export function mountStudio(scene: Scene, render: () => void) {
       floor.rotation.x = -Math.PI / 2;
       floor.rotation.z = Math.PI / 2;
       floor.position.y = -0.005;
-      const wall = surface(studio, 100, 5, 5);
-      wall.position.set(0, 2.49, -7);
-      scene.add(floor, wall);
+      const wall = surface(studio, 84, 7, 3);
+      wall.position.set(0, 3.49, -12);
+      const equipment = createBackline();
+      lifecycle.addCleanup(equipment.dispose);
+      scene.add(floor, wall, equipment.group);
       lifecycle.addCleanup(() => scene.remove(floor, wall));
       render();
     })

@@ -45,6 +45,15 @@ export function mountSettings(
   );
   lifecycle.addCleanup(mountFinishSelector(controls, setFinish).dispose);
 
+  // Vite generates the notices file only for production builds.
+  if (import.meta.env.PROD) {
+    const notices = document.createElement("a");
+    notices.href = `${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.txt`;
+    notices.textContent = "Software licences";
+    body.querySelector(".settings-resources")?.append(notices);
+    lifecycle.addCleanup(() => notices.remove());
+  }
+
   trigger.addEventListener(
     "click",
     () => {

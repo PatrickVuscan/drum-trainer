@@ -4,9 +4,15 @@
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bravura notation font | [Steinberg Bravura](https://github.com/steinbergmedia/bravura), distributed by [@vexflow-fonts/bravura](https://www.npmjs.com/package/@vexflow-fonts/bravura) | SIL Open Font License; copyright Steinberg Media Technologies GmbH. Unmodified WOFF2 is bundled locally; [full notice](../public/fonts/Bravura-LICENSE.txt) ships in the public output. |
 
+## Software and tooling
+
+Vite generates `THIRD-PARTY-NOTICES.txt` from the bundled dependencies. Settings links to the notices.
+
+The editor uses an unmodified [SchemaStore tsconfig schema](https://github.com/SchemaStore/schemastore/blob/acba93be37f51392e9984eb2d10181820959c5c3/src/schemas/json/tsconfig.json). Keep its [Apache 2.0 licence](licenses/SchemaStore-LICENSE.txt) and [NOTICE](licenses/SchemaStore-NOTICE.txt) with the repository.
+
 ## Drum samples
 
-[Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums) recordings by Wilkinson Audio; SFZ/FLAC distribution by kinwie. The publisher's [licence declaration](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/README.md#license) and [full licence](../public/audio/NakedDrums-LICENSE.txt) specify **CC BY 4.0**, permitting public redistribution and adaptation with attribution. The public build includes the full licence and [credits](../public/audio/CREDITS.txt), linked below the practice kit.
+[Naked Drums](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums) recordings by Wilkinson Audio; SFZ/FLAC distribution by kinwie. The publisher's [licence declaration](https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums/blob/407732a548606ac715ad8f3fbac63d9f4df77c0d/README.md#license) and [full licence](../public/audio/NakedDrums-LICENSE.txt) specify **CC BY 4.0**, permitting public redistribution and adaptation with attribution. The public build includes the full licence and [credits](../public/audio/CREDITS.txt), linked in Settings.
 
 All recordings below are unmodified FLAC files, renamed locally under `public/audio/`. Direct microphones are used for shells, hi-hat and ride; overheads for crashes. One strong hit per articulation keeps the download small. Project toms 1–4 use source toms 1, 2, 4 and 5, respectively, spanning the source kit's highest through lowest toms. No pitch shifting or synthetic substitutes; no sample gaps.
 

@@ -12,7 +12,7 @@
 !.vscode/schemas/tsconfig.schema.json
 
 *.swp
-npm-debug.log
+npm-debug.log*
 
 test/e2e/chromium
 test/e2e/output-screenshots
@@ -31,5 +31,8 @@ dist/
 coverage/
 *.tsbuildinfo
 .neon
-.env.local
+.env
+.env.*
+!.env.example
+.vercel/
 .codex/config.toml

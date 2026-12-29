@@ -1,32 +1,52 @@
 # Drum Notation Trainer
 
-A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. The preview shows the full 3D kit, with notation and audio prototypes below. Interactive practice is still to come.
+[**Play in your browser**](https://drum.patrickvuscan.com/)
 
-- [Product spec](docs/PRODUCT_SPEC.md): behavior and v1 scope.
-- [Technical notes](docs/TECH_NOTES.md): implementation approach and constraints.
-- [Activity tracker](docs/ACTIVITY_TRACKER.md): ordered tasks, guided learning sessions and project findings.
+Learn which drum or cymbal each note represents. Read one note at a time, then play it on a 3D kit from the drummer’s seat. There’s no timer, so you can practise at your own pace.
 
-## Local development
+[![A single note above a teal drum kit with four toms, cymbals and two pedals in a recording studio](docs/drum-notation-trainer.jpg)](https://drum.patrickvuscan.com/)
 
-Use a Node version supported by `package.json`, then run `npm ci`.
+## How to practise
 
-- `npm run dev` starts the local development server.
-- `npm run build` type-checks the application and builds static output in `dist/`.
-- `npm run preview` serves the production build locally after building.
+Click or tap the matching piece. A green flash advances to the next note. A red flash means you can try the same note again. With a keyboard, press **Tab** to move between pieces and **Enter** or **Space** to play.
 
-Development and preview servers bind to localhost. Open the URL printed by Vite. The page checks WebGL 2 support and shows a message if it is unavailable.
+- **Kick** — Play the bass drum or the right pedal.
+- **Hi-hat** — Each note starts with the hi-hat closed. For an open circle, press the left pedal first, then strike the hi-hat. For a plus sign, strike it closed.
+- **Need a hint?** Open the gear menu and expand **Notation legend** to see all 11 notes. Turn on **Kit labels** to find each piece.
 
-## Code quality
+Your first interaction enables sound. In Settings you can mute the kit, add text and symbols to the feedback, reduce motion and change the drum finish.
 
-Enable the local pre-commit hook once per clone with `git config --local core.hooksPath .githooks`. It runs `npm run check` and blocks the commit if checks fail. Node and npm must be available to the process running Git, including when committing from an editor.
+## Run locally
 
-- `npm run check` runs linting, type checking and formatting checks without changing files.
-- `npm run lint` formats supported files with Prettier and automatically fixes lint issues where possible.
+Use [Node.js](https://nodejs.org/) with npm. Choose a Node release supported by the `engines` field in [package.json](package.json) and a browser with WebGL 2 enabled.
 
-The hook checks the current working tree. Stage fixes before retrying a commit; with partially staged changes, checks also include unstaged edits.
+```sh
+git clone https://github.com/PatrickVuscan/drum-trainer.git
+cd drum-trainer
+npm ci
+npm run dev
+```
 
-ESLint uses recommended JavaScript and type-aware TypeScript rules. TypeScript checks `src/` with strict settings, including unchecked array/index access. Keep browser code in `src/`; JavaScript tooling files use Node globals. Prettier owns formatting, using its defaults. EditorConfig provides basic editor settings.
+Open the localhost URL printed by Vite. The samples, font and studio artwork are included. You don’t need API keys, a database or a hosting account.
 
-Run `npm test` for the behavior tests alone.
+## Development
 
-Cursor/VS Code uses the local tsconfig schema in `.vscode/schemas/`, with automatic schema downloads disabled in workspace settings. Refresh the schema manually from [SchemaStore](https://www.schemastore.org/tsconfig) when needed and review the diff before committing.
+| Command           | Purpose                                               |
+| ----------------- | ----------------------------------------------------- |
+| `npm run check`   | Check lint, types and formatting, then run the tests. |
+| `npm test`        | Run the behaviour tests alone.                        |
+| `npm run lint`    | Format files and apply automatic lint fixes.          |
+| `npm run build`   | Type-check and build the static site in `dist/`.      |
+| `npm run preview` | Serve the last production build on localhost.         |
+
+To run checks before each commit, enable the optional hook with `git config --local core.hooksPath .githooks`. It checks the whole working tree, including unstaged edits.
+
+The app uses TypeScript and Vite. Three.js renders the kit, VexFlow draws the staff, and Web Audio plays recorded drum hits. The [note definitions](src/domain/practiceNotes.ts) connect the notation to the [practice rules](src/practice/createPractice.ts). The [product spec](docs/PRODUCT_SPEC.md), [technical notes](docs/TECH_NOTES.md) and [activity tracker](docs/ACTIVITY_TRACKER.md) cover design decisions and project history.
+
+Practice runs in your browser. The live site uses Vercel Web Analytics for page views. The trainer doesn’t save your answers or keep a score.
+
+## Credits and licences
+
+The kit uses [Naked Drums recordings](public/audio/CREDITS.txt) by Wilkinson Audio, distributed by kinwie under CC BY 4.0. The [asset credits](docs/ASSETS.md) cover the recordings, Bravura font, studio artwork and development tools. Production builds include [software licence notices](https://drum.patrickvuscan.com/THIRD-PARTY-NOTICES.txt) under Settings.
+
+Third-party licences apply to their respective materials. No general reuse licence has been granted for the original project code or artwork.

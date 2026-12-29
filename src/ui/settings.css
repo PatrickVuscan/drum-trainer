@@ -188,6 +188,7 @@
 .settings-resources a {
   display: inline-block;
   padding-block: 0.55rem;
+  margin-inline-end: 1rem;
   color: var(--color-text-muted);
   text-underline-offset: 0.2em;
 }

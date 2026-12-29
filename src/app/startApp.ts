@@ -1,9 +1,9 @@
 import "./app.css";
 import { showLoadingStatus } from "../loading/status.ts";
-import { supportsWebGL2 } from "../scene/support.ts";
 import { mountNotationPrototype } from "../notation/prototype.ts";
 import { createLifecycle } from "./lifecycle.ts";
 import { mountAudioPrototype } from "../audio/prototype.ts";
+import { mountFinishSelector } from "../ui/finishSelector.ts";
 import { mountScene } from "../scene/mountScene.ts";
 import { createLogger } from "../lib/logger.ts";
 
@@ -25,37 +25,31 @@ export function startApp(): App {
   const sceneContainer = document.querySelector<HTMLElement>("#scene-preview");
   if (!sceneContainer) throw new Error("The scene container is missing.");
 
-  // Register each module's cleanup here when it starts owning resources.
+  const header = document.querySelector<HTMLElement>(".app-header");
+  if (!header) throw new Error("The app header is missing.");
+
   const lifecycle = createLifecycle();
   try {
     const audio = mountAudioPrototype(audioContainer);
     lifecycle.addCleanup(() => audio.dispose());
 
-    if (!supportsWebGL2()) {
-      showLoadingStatus(
-        status,
-        "error",
-        "WebGL 2 is unavailable. Try a current browser with hardware acceleration enabled, then reload this page.",
-      );
-      return lifecycle;
-    }
-
-    let kitReady: Promise<void>;
+    let scene: ReturnType<typeof mountScene>;
     try {
-      const scene = mountScene(sceneContainer);
+      scene = mountScene(sceneContainer);
       lifecycle.addCleanup(scene.dispose);
-      kitReady = scene.ready;
     } catch (error) {
       logger.error("Scene initialization failed.", error);
       showLoadingStatus(
         status,
         "error",
-        "The 3D preview could not start. Try reloading this page or enabling hardware acceleration in your browser.",
+        "The 3D preview requires WebGL 2. Try a current browser with hardware acceleration enabled, then reload this page.",
       );
       return lifecycle;
     }
 
-    startNotationPreview(notationContainer, status, lifecycle, kitReady);
+    const selector = mountFinishSelector(header, scene.setShellFinish);
+    lifecycle.addCleanup(selector.dispose);
+    startNotationPreview(notationContainer, status, lifecycle, scene.ready);
     return lifecycle;
   } catch (error) {
     try {
@@ -85,7 +79,7 @@ function startNotationPreview(
       showLoadingStatus(
         status,
         "ready",
-        "Kit and notation ready. Pointer interaction comes next.",
+        "Kit and notation ready. Practice is not available yet.",
       );
     },
     () => {

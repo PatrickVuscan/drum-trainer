@@ -14,12 +14,12 @@ export function frameKit(
   camera.aspect = aspect;
   camera.position.copy(focus).addScaledVector(VIEW_DIRECTION, 10);
   camera.lookAt(focus);
-  camera.updateMatrixWorld(true);
 
   const rotation = camera.quaternion.clone().invert();
   const verticalSlope = Math.tan(MathUtils.degToRad(camera.fov / 2));
   const horizontalSlope = verticalSlope * aspect;
   let distance = 0;
+  const corner = new Vector3();
   // Fit each mesh rather than the kit's large enclosing box, whose empty
   // upper/front corners would waste space in short landscape windows.
   kit.traverse((object) => {
@@ -28,13 +28,14 @@ export function frameKit(
       !(object.geometry instanceof BufferGeometry)
     )
       return;
-    object.geometry.computeBoundingBox();
+    // setFromObject already computed the local geometry bounds.
     const box = object.geometry.boundingBox;
     if (!box) return;
     for (const x of [box.min.x, box.max.x]) {
       for (const y of [box.min.y, box.max.y]) {
         for (const z of [box.min.z, box.max.z]) {
-          const corner = new Vector3(x, y, z)
+          corner
+            .set(x, y, z)
             .applyMatrix4(object.matrixWorld)
             .sub(focus)
             .applyQuaternion(rotation);

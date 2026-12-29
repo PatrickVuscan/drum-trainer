@@ -1,0 +1,49 @@
+.finish-selector {
+  display: flex;
+  margin-left: auto;
+  padding: 0.2rem;
+  border: 1px solid #ffffff38;
+  border-radius: 2rem;
+  background: #10171e;
+  font-size: var(--font-size-small);
+}
+
+.finish-selector label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: inherit;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+
+.finish-selector input {
+  appearance: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff70;
+  cursor: inherit;
+}
+
+.finish-selector label:hover {
+  color: white;
+}
+
+.finish-selector label:has(:checked) {
+  background: var(--color-text);
+  color: var(--color-background);
+}
+
+.finish-selector label:has(:focus-visible) {
+  outline: 2px solid #f3c477;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .finish-selector input {
+    appearance: auto;
+  }
+}

@@ -3,11 +3,35 @@
   min-height: 20rem;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: #454947;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    #43535e,
+    #202b35 62%,
+    #10171e
+  );
 }
 
 .app-header {
-  padding: var(--space-small) var(--space-medium) 0;
+  padding: var(--space-medium) var(--space-medium) 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 var(--space-medium);
+}
+
+.app-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: var(--font-size-subheading);
+  letter-spacing: -0.025em;
+}
+
+.app-header h1::before {
+  content: "";
+  width: 1.6em;
+  height: 1.6em;
+  background: url("/drum.svg") center / contain no-repeat;
 }
 
 .app-header p,
@@ -27,17 +51,12 @@
   text-align: center;
 }
 
-@media (max-height: 32rem) and (orientation: landscape) {
-  .app-header h1 {
-    font-size: var(--font-size-subheading);
+@media (max-width: 46rem), (max-height: 32rem) and (orientation: landscape) {
+  .app-header {
+    padding-top: var(--space-small);
   }
 
-  .app-header > p:first-of-type {
+  .app-header p {
     display: none;
-  }
-
-  .app-header,
-  .app-note {
-    font-size: var(--font-size-small);
   }
 }

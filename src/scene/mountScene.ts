@@ -1,16 +1,21 @@
 import "./scene.css";
-import { PCFShadowMap, WebGLRenderer } from "three";
+import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
+import type { ShellFinish } from "./kit/colors.ts";
 import type { HiHatState } from "../domain/practiceNotes.ts";
 import { createStudioEnvironment } from "./createStudioEnvironment.ts";
 import { createScene } from "./createScene.ts";
+import { createLogger } from "../lib/logger.ts";
+
+const logger = createLogger("scene/mountScene.ts");
 
 export function mountScene(container: HTMLElement) {
   const lifecycle = createLifecycle();
 
   try {
-    const renderer = new WebGLRenderer({ antialias: true });
+    const renderer = new WebGLRenderer({ antialias: true, alpha: true });
     lifecycle.addCleanup(() => renderer.dispose());
+    renderer.toneMapping = NeutralToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
 
@@ -20,7 +25,13 @@ export function mountScene(container: HTMLElement) {
     const environment = createStudioEnvironment(renderer);
     lifecycle.addCleanup(environment.dispose);
     scene.environment = environment.texture;
-    scene.environmentIntensity = 0.18;
+    scene.environmentIntensity = 0.45;
+    // Bring a softbox below the horizon so it reflects in the vertical shells.
+    scene.environmentRotation.x = 0.85;
+
+    // Camera-only resizes can reuse the last shadow map.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
 
     const canvas = renderer.domElement;
     canvas.className = "scene-canvas";
@@ -31,37 +42,29 @@ export function mountScene(container: HTMLElement) {
     );
     container.append(canvas);
     lifecycle.addCleanup(() => canvas.remove());
-    renderer.setClearColor(0x454947);
 
     function render() {
       if (!lifecycle.signal.aborted) renderer.render(scene, camera);
     }
-    function resize(width: number, height: number) {
-      if (lifecycle.signal.aborted || width <= 0 || height <= 0) return false;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(width, height, false);
-      world.frame(width / height);
-      render();
-      return true;
-    }
 
-    // Readiness means construction and the first sized render both succeeded.
+    // ResizeObserver also delivers the initial size before paint.
     const firstRender = Promise.withResolvers<void>();
-    // Startup may still be mounting its other modules when rendering fails.
-    void firstRender.promise.catch(() => {});
     lifecycle.addCleanup(() => firstRender.resolve());
-    const initialBounds = container.getBoundingClientRect();
-    if (resize(initialBounds.width, initialBounds.height))
-      firstRender.resolve();
-
-    const observer = new ResizeObserver((entries) => {
-      if (lifecycle.signal.aborted) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry || lifecycle.signal.aborted) return;
+      const { width, height } = entry.contentRect;
+      if (width <= 0 || height <= 0) return;
       try {
-        for (const { contentRect } of entries) {
-          if (resize(contentRect.width, contentRect.height))
-            firstRender.resolve();
-        }
+        renderer.setDrawingBufferSize(
+          width,
+          height,
+          Math.min(window.devicePixelRatio, 2),
+        );
+        world.frame(width / height);
+        render();
+        firstRender.resolve();
       } catch (error) {
+        logger.error("Scene resize failed.", error);
         firstRender.reject(error);
       }
     });
@@ -73,9 +76,15 @@ export function mountScene(container: HTMLElement) {
       canvas,
       camera,
       hitTargets: kit.hitTargets,
+      setShellFinish(this: void, finish: ShellFinish) {
+        if (lifecycle.signal.aborted) return;
+        kit.setShellFinish(finish);
+        render();
+      },
       setHiHatState(state: HiHatState) {
         if (lifecycle.signal.aborted) return;
         kit.setHiHatState(state);
+        renderer.shadowMap.needsUpdate = true;
         render();
       },
       dispose: lifecycle.dispose,

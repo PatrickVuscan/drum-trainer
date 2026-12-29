@@ -2,7 +2,7 @@ import {
   DirectionalLight,
   HemisphereLight,
   Mesh,
-  MeshStandardMaterial,
+  ShadowMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -23,9 +23,9 @@ export function createScene() {
 
     const floorGeometry = new PlaneGeometry(200, 200);
     lifecycle.addCleanup(() => floorGeometry.dispose());
-    const floorMaterial = new MeshStandardMaterial({
-      color: 0x454947,
-      roughness: 1,
+    const floorMaterial = new ShadowMaterial({
+      color: 0x03070c,
+      opacity: 0.32,
     });
     lifecycle.addCleanup(() => floorMaterial.dispose());
     const floor = new Mesh(floorGeometry, floorMaterial);
@@ -33,8 +33,8 @@ export function createScene() {
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const light = new DirectionalLight(0xfff0d9, 3);
-    light.position.set(-3, 7, 4);
+    const light = new DirectionalLight(0xffebd1, 2.05);
+    light.position.set(-4, 7, 2);
     light.castShadow = true;
     light.shadow.mapSize.set(2048, 2048);
     Object.assign(light.shadow.camera, {
@@ -45,9 +45,13 @@ export function createScene() {
       near: 0.5,
       far: 20,
     });
-    light.shadow.normalBias = 0.025;
+    light.shadow.normalBias = 0.014;
+    light.shadow.radius = 4;
+    const rim = new DirectionalLight(0xc5dfff, 1.1);
+    rim.position.set(3, 4, -4);
+    lifecycle.addCleanup(() => rim.dispose());
     lifecycle.addCleanup(() => light.dispose());
-    scene.add(light, new HemisphereLight(0xe0efff, 0x665542, 2));
+    scene.add(light, rim, new HemisphereLight(0xe0efff, 0x665542, 0.55));
 
     return {
       scene,

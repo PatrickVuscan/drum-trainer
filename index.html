@@ -7,6 +7,7 @@
       name="description"
       content="Practice reading drum notation by matching a note to a piece of the kit."
     />
+    <link rel="icon" href="/drum.svg" />
     <title>Drum Notation Trainer</title>
   </head>
   <body>
@@ -15,12 +16,16 @@
         <header class="app-header">
           <h1>Drum Notation Trainer</h1>
           <p>Read a note. Find it on the kit.</p>
-          <p id="loading-status" role="status" data-state="loading">
-            Loading application…
-          </p>
         </header>
         <div id="scene-preview" class="scene-preview"></div>
-        <p class="app-note">An early preview. Practice is not available yet.</p>
+        <p
+          class="app-note"
+          id="loading-status"
+          role="status"
+          data-state="loading"
+        >
+          Loading application…
+        </p>
       </section>
       <section class="app-prototypes" aria-label="Notation and audio previews">
         <div id="notation"></div>

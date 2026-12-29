@@ -1,5 +1,6 @@
 import { Group, Vector3 } from "three";
-import type { Mesh } from "three";
+import { SHELL_FINISHES, type ShellFinish } from "./colors.ts";
+import type { Mesh, MeshStandardMaterial } from "three";
 import { createLifecycle } from "../../app/lifecycle.ts";
 import type { HiHatState, PieceId } from "../../domain/practiceNotes.ts";
 import { createCymbal } from "./createCymbal.ts";
@@ -7,7 +8,6 @@ import { createHiHat } from "./createHiHat.ts";
 import { createDrum } from "./createDrum.ts";
 import { createStand, createTomMount } from "./createHardware.ts";
 import { createPedal } from "./createPedal.ts";
-import { createSnare } from "./createSnare.ts";
 import {
   CYMBAL_LAYOUT,
   DRUM_LAYOUT,
@@ -37,13 +37,11 @@ export function createKit() {
   }
 
   try {
+    const shells: MeshStandardMaterial[] = [];
     const tomAttachments: Vector3[] = [];
     for (const placement of DRUM_LAYOUT) {
-      const drum = add(
-        placement.id === "snare"
-          ? createSnare()
-          : createDrum(placement.radius, placement.depth),
-      );
+      const drum = add(createDrum(placement.radius, placement.depth));
+      shells.push(drum.shellMaterial);
       drum.group.name = placement.id;
       drum.group.position.set(...placement.position);
       drum.group.rotation.set(placement.tilt, 0, placement.roll);
@@ -76,6 +74,7 @@ export function createKit() {
     add(createTomMount(mountBase, tomAttachments));
 
     const kick = add(createDrum(KICK_LAYOUT.radius, KICK_LAYOUT.depth));
+    shells.push(kick.shellMaterial);
     kick.group.name = "kick";
     kick.group.position.fromArray(KICK_LAYOUT.position);
     kick.group.rotation.x = Math.PI / 2;
@@ -150,6 +149,10 @@ export function createKit() {
     return {
       group,
       hitTargets: hitTargets as readonly HitTarget[],
+      setShellFinish(finish: ShellFinish) {
+        if (lifecycle.signal.aborted) return;
+        for (const shell of shells) shell.setValues(SHELL_FINISHES[finish]);
+      },
       setHiHatState(state: HiHatState) {
         if (!lifecycle.signal.aborted) updateHiHat(state);
       },

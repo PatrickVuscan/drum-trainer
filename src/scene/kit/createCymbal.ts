@@ -6,6 +6,8 @@ import {
   Group,
   LatheGeometry,
   LinearFilter,
+  LinearMipmapLinearFilter,
+  MeshPhysicalMaterial,
   RGBAFormat,
   Shape,
   Vector2,
@@ -16,10 +18,17 @@ import { createPart } from "./part.ts";
 
 export function createCymbal(radius: number, hiHat = false) {
   const part = createPart();
-  const material = part.material(KIT_COLORS.cymbal, 0.7, 0.4);
-  material.side = DoubleSide;
+  const material = part.own(
+    new MeshPhysicalMaterial({
+      color: KIT_COLORS.cymbal,
+      metalness: 0.9,
+      roughness: 0.36,
+      anisotropy: 0.68,
+      side: DoubleSide,
+    }),
+  );
 
-  // Lathe UVs run from the bell to the edge. A tiny generated strip creates
+  // Lathe UVs run from the edge to the bell. A tiny generated strip creates
   // concentric lathed grooves without adding a separate mesh for each ring.
   const pixels = new Uint8Array(512 * 4);
   for (let row = 0; row < 512; row++) {
@@ -27,16 +36,15 @@ export function createCymbal(radius: number, hiHat = false) {
       0.5 + 0.5 * Math.cos((row / 511) * Math.PI * 48),
       6,
     );
-    const shade = Math.round(255 - groove * 32);
+    const shade = Math.round(255 - groove * 48);
     pixels.set([shade, shade, shade, 255], row * 4);
   }
   const grooves = part.own(new DataTexture(pixels, 1, 512, RGBAFormat));
   grooves.magFilter = LinearFilter;
-  grooves.minFilter = LinearFilter;
+  grooves.generateMipmaps = true;
+  grooves.minFilter = LinearMipmapLinearFilter;
   grooves.needsUpdate = true;
   material.map = grooves;
-  material.bumpMap = grooves;
-  material.bumpScale = 0.009;
 
   const profile: Vector2[] = [];
   for (let step = 0; step <= 40; step++) {
@@ -46,7 +54,10 @@ export function createCymbal(radius: number, hiHat = false) {
     const bow = 0.045 * (1 - t) ** 2;
     profile.push(new Vector2(r, bell + bow));
   }
-  const discGeometry = part.own(new LatheGeometry(profile, 64));
+  // Trace inward so the top normals point up for shadow bias.
+  const discGeometry = part.own(new LatheGeometry(profile.reverse(), 64));
+  // Interpolate the brushing direction smoothly across lathe segments.
+  discGeometry.computeTangents();
   const top = new Group();
   part.group.add(top);
   top.add(part.mesh(discGeometry, material));
@@ -56,8 +67,13 @@ export function createCymbal(radius: number, hiHat = false) {
   const washer = part.mesh(new CylinderGeometry(0.065, 0.065, 0.035, 24), felt);
   washer.position.y = 0.162;
   top.add(washer);
-  const stem = part.mesh(new CylinderGeometry(0.018, 0.018, 0.105, 12), metal);
-  stem.position.y = 0.2;
+  // The pull rod slides inside the stand as the top hi-hat rises.
+  const lift = hiHat ? 0.18 : 0;
+  const stem = part.mesh(
+    new CylinderGeometry(0.018, 0.018, 0.26 + lift, 12),
+    metal,
+  );
+  stem.position.y = 0.12 - lift / 2;
   top.add(stem);
   const hub = part.mesh(new CylinderGeometry(0.037, 0.037, 0.04, 16), metal);
   hub.position.y = 0.21;
@@ -98,9 +114,8 @@ export function createCymbal(radius: number, hiHat = false) {
     new CylinderGeometry(radius * 0.97, radius * 0.97, 0.06, 48),
   );
   function setHiHatState(state: HiHatState) {
-    const lift = hiHat && state === "open" ? 0.18 : 0;
-    top.position.y = lift;
-    hitTarget.position.y = 0.07 + lift;
+    top.position.y = state === "open" ? lift : 0;
+    hitTarget.position.y = 0.07 + top.position.y;
   }
   setHiHatState("closed");
   return { ...part, hitTarget, setHiHatState };

@@ -1,6 +1,6 @@
 # Drum Notation Trainer
 
-A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. The application shell is runnable; the kit and practice features are still to come.
+A drum notation practice app using Vite, TypeScript, Three.js and VexFlow. The preview shows the full 3D kit, with notation and audio prototypes below. Interactive practice is still to come.
 
 - [Product spec](docs/PRODUCT_SPEC.md): behavior and v1 scope.
 - [Technical notes](docs/TECH_NOTES.md): implementation approach and constraints.
@@ -27,6 +27,6 @@ The hook checks the current working tree. Stage fixes before retrying a commit; 
 
 ESLint uses recommended JavaScript and type-aware TypeScript rules. TypeScript checks `src/` with strict settings, including unchecked array/index access. Keep browser code in `src/`; JavaScript tooling files use Node globals. Prettier owns formatting, using its defaults. EditorConfig provides basic editor settings.
 
-Add behavior tests alongside the first application logic, and include them in `npm run check`. When the Vite entry point is added, make the production build run type checking before `vite build`.
+Run `npm test` for the behavior tests alone.
 
 Cursor/VS Code uses the local tsconfig schema in `.vscode/schemas/`, with automatic schema downloads disabled in workspace settings. Refresh the schema manually from [SchemaStore](https://www.schemastore.org/tsconfig) when needed and review the diff before committing.

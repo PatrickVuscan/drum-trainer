@@ -10,6 +10,7 @@ import { createDrumAudio } from "../audio/audio.ts";
 import { resolveSamples } from "../audio/samples.ts";
 import { mountSoundControl } from "../ui/soundControl.ts";
 import { mountFinishSelector } from "../ui/finishSelector.ts";
+import { mountPracticeOptions } from "../ui/practiceOptions.ts";
 import { mountScene } from "../scene/mountScene.ts";
 import { createLogger } from "../lib/logger.ts";
 
@@ -59,6 +60,11 @@ export function startApp(): App {
     const selector = mountFinishSelector(header, scene.setShellFinish);
     lifecycle.addCleanup(selector.dispose);
 
+    lifecycle.addCleanup(
+      mountPracticeOptions(header, scene.setLabels, scene.setAdditionalFeedback)
+        .dispose,
+    );
+
     const notation = mountNotationView(preview, notationContainer);
     lifecycle.addCleanup(notation.dispose);
     showLoadingStatus(status, "loading", "Loading kit and notation…");
@@ -89,23 +95,25 @@ export function startApp(): App {
         );
         lifecycle.addCleanup(practice.dispose);
 
+        function activateTarget(target: HitTarget) {
+          const { action } = target;
+          if (action.type === "toggle-hi-hat") practice.toggleHiHat();
+          else {
+            const { pieceId } = action;
+            audio.strike(
+              pieceId === "hi-hat" ? `hi-hat-${displayedHiHat}` : pieceId,
+            );
+            practice.strike(pieceId, target);
+          }
+        }
         const picking = mountPointerPicking(
           scene.canvas,
           scene.camera,
           scene.hitTargets,
-          (target) => {
-            const { action } = target;
-            if (action.type === "toggle-hi-hat") practice.toggleHiHat();
-            else {
-              const { pieceId } = action;
-              audio.strike(
-                pieceId === "hi-hat" ? `hi-hat-${displayedHiHat}` : pieceId,
-              );
-              practice.strike(pieceId, target);
-            }
-          },
+          activateTarget,
         );
         lifecycle.addCleanup(picking.dispose);
+        scene.connectKitControls(activateTarget);
         showLoadingStatus(status, "ready", "");
         status.hidden = true;
         lifecycle.addCleanup(() => {

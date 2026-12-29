@@ -67,7 +67,7 @@ Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed cons
 - `domain/practiceNotes.ts` is the canonical practice note/piece/state/key mapping. Pedals are input targets, not additional practice notes; both kick targets resolve to `kick`.
 - Await `prepareNotation()` before drawing. It shares a readiness promise, clears failures for retry, and loads only local Bravura WOFF2 through Vite. Use `vexflow/core` to avoid bundled-font defaults; no text font is needed for these symbols. Font credit and licence are in [ASSETS.md](ASSETS.md).
 - The displayed clef is percussion, but note construction uses treble-style keys for the product's positions. Force upward quarter-note stems; VexFlow supplies X heads and ledger lines. Hi-hat marks use `VexFlow.Glyphs.brassMuteOpen` / `brassMuteClosed`: pass glyph characters to `Articulation`, not glyph-name strings. `ao` is snap pizzicato, not an open circle.
-- The temporary “Inspect all 11 practice notes” gallery uses the same renderer as the practice staff. Keep this inspection path available for T13; the options legend comes in T10.
+- The collapsible notation legend uses the same renderer as the practice staff and doubles as the T13 inspection gallery.
 - `npm test` uses Node's built-in runner and TypeScript stripping for behavior tests; it runs as part of `npm run check`.
 - Use explicit `.ts` extensions for local TypeScript imports, so Vite and Node's direct TypeScript execution resolve the same paths.
 

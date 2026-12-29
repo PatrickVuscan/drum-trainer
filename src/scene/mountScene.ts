@@ -13,6 +13,7 @@ import { createScene } from "./createScene.ts";
 import { createLogger } from "../lib/logger.ts";
 
 import type { PracticeFeedback } from "../practice/createPractice.ts";
+import { mountKitControls } from "./kitControls.ts";
 import type { HitTarget } from "./kit/createKit.ts";
 
 const logger = createLogger("scene/mountScene.ts");
@@ -51,9 +52,22 @@ export function mountScene(container: HTMLElement) {
     container.append(canvas);
     lifecycle.addCleanup(() => canvas.remove());
 
+    const controls = mountKitControls(container, camera, kit.hitTargets);
+    lifecycle.addCleanup(controls.dispose);
+
+    const announcement = document.createElement("div");
+    announcement.className = "scene-announcement";
+    announcement.setAttribute("role", "status");
+    announcement.setAttribute("aria-atomic", "true");
+    container.append(announcement);
+    lifecycle.addCleanup(() => announcement.remove());
+
     const ring = document.createElement("div");
     ring.className = "scene-feedback-ring";
     ring.hidden = true;
+    const message = document.createElement("span");
+    message.className = "scene-feedback-message";
+    ring.append(message);
     ring.setAttribute("aria-hidden", "true");
     container.append(ring);
     lifecycle.addCleanup(() => ring.remove());
@@ -70,6 +84,7 @@ export function mountScene(container: HTMLElement) {
     function render() {
       if (lifecycle.signal.aborted) return;
       renderer.render(scene, camera);
+      controls.position();
       positionFeedback();
     }
 
@@ -102,6 +117,11 @@ export function mountScene(container: HTMLElement) {
       canvas,
       camera,
       hitTargets: kit.hitTargets,
+      connectKitControls: controls.connect,
+      setLabels: controls.setLabels,
+      setAdditionalFeedback(this: void, visible: boolean) {
+        ring.classList.toggle("scene-feedback-additional", visible);
+      },
       setShellFinish(this: void, finish: ShellFinish) {
         if (lifecycle.signal.aborted) return;
         kit.setShellFinish(finish);
@@ -110,6 +130,7 @@ export function mountScene(container: HTMLElement) {
       setHiHatState(state: HiHatState) {
         if (lifecycle.signal.aborted) return;
         kit.setHiHatState(state);
+        controls.setHiHatState(state);
         renderer.shadowMap.needsUpdate = true;
         render();
       },
@@ -119,7 +140,13 @@ export function mountScene(container: HTMLElement) {
         ring.hidden = !feedback;
         if (feedback) {
           ring.dataset.result = feedback.result;
+          const correct = feedback.result === "correct";
+          const text = correct ? "Correct" : "Try again";
+          message.textContent = `${correct ? "✓" : "✕"} ${text}`;
+          announcement.replaceChildren(document.createTextNode(text));
           positionFeedback();
+        } else {
+          announcement.replaceChildren();
         }
       },
       dispose: lifecycle.dispose,

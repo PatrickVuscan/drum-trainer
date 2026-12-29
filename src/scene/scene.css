@@ -26,3 +26,64 @@
 .scene-feedback-ring[data-result="correct"] {
   border-color: #6afa98;
 }
+
+.scene-kit-controls,
+.scene-feedback-ring {
+  pointer-events: none;
+}
+
+.scene-kit-control,
+.scene-feedback-message {
+  position: absolute;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+  color: var(--color-text);
+  background: var(--color-background);
+  font: inherit;
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.scene-kit-control {
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-kit-controls-labelled .scene-kit-control,
+.scene-kit-control:focus-visible {
+  opacity: 1;
+}
+
+.scene-kit-control:focus-visible {
+  z-index: 1;
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.scene-feedback-message {
+  display: none;
+  inset-inline-start: calc(100% + 0.35rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.scene-feedback-additional .scene-feedback-message {
+  display: block;
+}
+
+.scene-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (forced-colors: active) {
+  .scene-feedback-ring,
+  .scene-feedback-ring[data-result="correct"] {
+    border-color: Highlight;
+  }
+}

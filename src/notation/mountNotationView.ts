@@ -16,7 +16,7 @@ export function mountNotationView(
     const review = document.createElement("details");
     review.className = "notation-review";
     const summary = document.createElement("summary");
-    summary.textContent = "Inspect all 11 practice notes";
+    summary.textContent = "Notation legend (11 notes)";
     const gallery = document.createElement("div");
     gallery.className = "notation-gallery";
     for (const practiceNote of PRACTICE_NOTES) {

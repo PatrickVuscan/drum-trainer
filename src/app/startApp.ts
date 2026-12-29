@@ -1,3 +1,4 @@
+import { mountPointerPicking } from "../input/pointerPicking.ts";
 import "./app.css";
 import { showLoadingStatus } from "../loading/status.ts";
 import { mountNotationPrototype } from "../notation/prototype.ts";
@@ -46,6 +47,21 @@ export function startApp(): App {
       );
       return lifecycle;
     }
+
+    let hiHatOpen = false;
+    const picking = mountPointerPicking(
+      scene.canvas,
+      scene.camera,
+      scene.hitTargets,
+      (action) => {
+        if (action.type === "toggle-hi-hat") {
+          hiHatOpen = !hiHatOpen;
+          scene.setHiHatState(hiHatOpen ? "open" : "closed");
+        }
+        logger.log(action);
+      },
+    );
+    lifecycle.addCleanup(picking.dispose);
 
     const selector = mountFinishSelector(header, scene.setShellFinish);
     lifecycle.addCleanup(selector.dispose);

@@ -4,7 +4,7 @@
 
 - **Vite and TypeScript:** tooling, with explicit type checking before production builds. Use plain TypeScript while learning Three.js; an optional React/React Three Fiber migration follows v1 (T16).
 - **Three.js:** kit, lighting and hit detection.
-- **VexFlow:** notation as an SVG overlay. Use examples matching the installed API.
+- **VexFlow:** notation as SVG. Use examples matching the installed API.
 - **Web Audio API:** recorded drum samples licensed for public redistribution.
 - **Static hosting:** no backend or database.
 
@@ -45,7 +45,7 @@ Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed cons
 - Pedal toes rise toward the kit (-Z), with heels nearest the drummer (+Z). Cymbal grooves use a generated texture owned and disposed by the part factory; they need no image assets or DOM canvas.
 - `mountScene()` exposes `ready` after the first sized render, plus `canvas`, `camera` and a dedicated `hitTargets` registry for T07. Targets use invisible materials on visible meshes so they remain raycastable; pass only these meshes to picking. Kick and its pedal share a strike action; the hi-hat pedal only toggles state.
 - The fixed elevated throne view looks ahead and down. Resize changes camera distance, preserving direction and fitting each mesh with a margin. Match the future studio backdrop to this perspective; wide layouts reveal more floor at the sides. A transparent floor receives shadows over the temporary CSS gradient. The renderer reuses shadows on resize. Invalidate the shadow map when moving a caster or light, as for the hi-hat. Keep backdrop floor alignment coherent as camera distance changes.
-- The kit preview fills the first viewport, keeping the header and footer clear. Temporary notation/audio inspection remains below it until practice composition; reserve room for the notation overlay when integrating practice.
+- The kit fills the first viewport below the practice staff and header controls. Feedback rings project the struck target’s center into the canvas bounds and track camera resizes and hi-hat movement. The notation gallery and temporary audio controls are below the kit.
 
 ### Coordinates and rotation
 
@@ -67,7 +67,7 @@ Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed cons
 - `domain/practiceNotes.ts` is the canonical practice note/piece/state/key mapping. Pedals are input targets, not additional practice notes; both kick targets resolve to `kick`.
 - Await `prepareNotation()` before drawing. It shares a readiness promise, clears failures for retry, and loads only local Bravura WOFF2 through Vite. Use `vexflow/core` to avoid bundled-font defaults; no text font is needed for these symbols. Font credit and licence are in [ASSETS.md](ASSETS.md).
 - The displayed clef is percussion, but note construction uses treble-style keys for the product's positions. Force upward quarter-note stems; VexFlow supplies X heads and ledger lines. Hi-hat marks use `VexFlow.Glyphs.brassMuteOpen` / `brassMuteClosed`: pass glyph characters to `Articulation`, not glyph-name strings. `ao` is snap pizzicato, not an open circle.
-- The temporary “Inspect all 11 practice notes” gallery uses the same renderer as the preview. Keep this inspection path available for T13; the options legend comes in T10.
+- The temporary “Inspect all 11 practice notes” gallery uses the same renderer as the practice staff. Keep this inspection path available for T13; the options legend comes in T10.
 - `npm test` uses Node's built-in runner and TypeScript stripping for behavior tests; it runs as part of `npm run check`.
 - Use explicit `.ts` extensions for local TypeScript imports, so Vite and Node's direct TypeScript execution resolve the same paths.
 

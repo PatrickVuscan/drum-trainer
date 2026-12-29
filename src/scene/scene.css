@@ -1,4 +1,5 @@
 .scene-preview {
+  position: relative;
   width: 100%;
   min-height: 0;
 }
@@ -7,4 +8,21 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.scene-feedback-ring {
+  position: absolute;
+  width: 2rem;
+  height: 2rem;
+  transform: translate(-50%, -50%);
+  border: 3px solid #ff6b72;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #171d20,
+    inset 0 0 0 1px #171d20;
+  pointer-events: none;
+}
+
+.scene-feedback-ring[data-result="correct"] {
+  border-color: #6afa98;
 }

@@ -6,9 +6,14 @@
 }
 
 .notation-preview {
-  width: fit-content;
-  margin: var(--space-medium) auto;
+  margin-inline-start: auto;
   pointer-events: none;
+}
+
+.notation-preview svg {
+  display: block;
+  width: clamp(6rem, 14vw, 9rem);
+  height: auto;
 }
 
 .notation-review summary {

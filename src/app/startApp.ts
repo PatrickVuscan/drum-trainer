@@ -1,7 +1,10 @@
+import { createPractice } from "../practice/createPractice.ts";
+import type { PracticeNote } from "../domain/practiceNotes.ts";
+import type { HitTarget } from "../scene/kit/createKit.ts";
 import { mountPointerPicking } from "../input/pointerPicking.ts";
 import "./app.css";
 import { showLoadingStatus } from "../loading/status.ts";
-import { mountNotationPrototype } from "../notation/prototype.ts";
+import { mountNotationView } from "../notation/mountNotationView.ts";
 import { createLifecycle } from "./lifecycle.ts";
 import { mountAudioPrototype } from "../audio/prototype.ts";
 import { mountFinishSelector } from "../ui/finishSelector.ts";
@@ -26,6 +29,9 @@ export function startApp(): App {
   const sceneContainer = document.querySelector<HTMLElement>("#scene-preview");
   if (!sceneContainer) throw new Error("The scene container is missing.");
 
+  const preview = document.querySelector<HTMLDivElement>("#practice-note");
+  if (!preview) throw new Error("The practice note container is missing.");
+
   const header = document.querySelector<HTMLElement>(".app-header");
   if (!header) throw new Error("The app header is missing.");
 
@@ -48,24 +54,59 @@ export function startApp(): App {
       return lifecycle;
     }
 
-    let hiHatOpen = false;
-    const picking = mountPointerPicking(
-      scene.canvas,
-      scene.camera,
-      scene.hitTargets,
-      (action) => {
-        if (action.type === "toggle-hi-hat") {
-          hiHatOpen = !hiHatOpen;
-          scene.setHiHatState(hiHatOpen ? "open" : "closed");
-        }
-        logger.log(action);
-      },
-    );
-    lifecycle.addCleanup(picking.dispose);
-
     const selector = mountFinishSelector(header, scene.setShellFinish);
     lifecycle.addCleanup(selector.dispose);
-    startNotationPreview(notationContainer, status, lifecycle, scene.ready);
+
+    const notation = mountNotationView(preview, notationContainer);
+    lifecycle.addCleanup(notation.dispose);
+    showLoadingStatus(status, "loading", "Loading kit and notation…");
+    void Promise.all([scene.ready, notation.ready])
+      .then(() => {
+        if (lifecycle.signal.aborted) return;
+
+        let displayedNote: PracticeNote | undefined;
+        let displayedHiHat = "closed";
+        const practice = createPractice<HitTarget>(
+          ({ note, hiHatState, feedback }) => {
+            if (note !== displayedNote) {
+              notation.showNote(note);
+              displayedNote = note;
+            }
+            if (hiHatState !== displayedHiHat) {
+              scene.setHiHatState(hiHatState);
+              displayedHiHat = hiHatState;
+            }
+            scene.setFeedback(feedback);
+          },
+        );
+        lifecycle.addCleanup(practice.dispose);
+
+        const picking = mountPointerPicking(
+          scene.canvas,
+          scene.camera,
+          scene.hitTargets,
+          (target) => {
+            const { action } = target;
+            if (action.type === "toggle-hi-hat") practice.toggleHiHat();
+            else practice.strike(action.pieceId, target);
+          },
+        );
+        lifecycle.addCleanup(picking.dispose);
+        showLoadingStatus(status, "ready", "");
+        status.hidden = true;
+        lifecycle.addCleanup(() => {
+          status.hidden = false;
+        });
+      })
+      .catch((error: unknown) => {
+        if (lifecycle.signal.aborted) return;
+        logger.error("Practice initialization failed.", error);
+        showLoadingStatus(
+          status,
+          "error",
+          "The kit or notation could not load. Check your connection and WebGL support, then reload to retry.",
+        );
+      });
     return lifecycle;
   } catch (error) {
     try {
@@ -78,33 +119,4 @@ export function startApp(): App {
     }
     throw error;
   }
-}
-
-function startNotationPreview(
-  notationContainer: HTMLElement,
-  status: HTMLElement,
-  lifecycle: ReturnType<typeof createLifecycle>,
-  kitReady: Promise<void>,
-): void {
-  const notation = mountNotationPrototype(notationContainer);
-  lifecycle.addCleanup(() => notation.dispose());
-  showLoadingStatus(status, "loading", "Loading kit and notation…");
-  void Promise.all([kitReady, notation.ready]).then(
-    () => {
-      if (lifecycle.signal.aborted) return;
-      showLoadingStatus(
-        status,
-        "ready",
-        "Kit and notation ready. Practice is not available yet.",
-      );
-    },
-    () => {
-      if (lifecycle.signal.aborted) return;
-      showLoadingStatus(
-        status,
-        "error",
-        "The kit or notation could not load. Check your connection and WebGL support, then reload to retry.",
-      );
-    },
-  );
 }

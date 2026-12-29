@@ -1,11 +1,19 @@
 import "./scene.css";
-import { NeutralToneMapping, PCFShadowMap, WebGLRenderer } from "three";
+import {
+  NeutralToneMapping,
+  PCFShadowMap,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
 import type { ShellFinish } from "./kit/colors.ts";
 import type { HiHatState } from "../domain/practiceNotes.ts";
 import { createStudioEnvironment } from "./createStudioEnvironment.ts";
 import { createScene } from "./createScene.ts";
 import { createLogger } from "../lib/logger.ts";
+
+import type { PracticeFeedback } from "../practice/createPractice.ts";
+import type { HitTarget } from "./kit/createKit.ts";
 
 const logger = createLogger("scene/mountScene.ts");
 
@@ -43,8 +51,26 @@ export function mountScene(container: HTMLElement) {
     container.append(canvas);
     lifecycle.addCleanup(() => canvas.remove());
 
+    const ring = document.createElement("div");
+    ring.className = "scene-feedback-ring";
+    ring.hidden = true;
+    ring.setAttribute("aria-hidden", "true");
+    container.append(ring);
+    lifecycle.addCleanup(() => ring.remove());
+
+    const center = new Vector3();
+    let feedback: PracticeFeedback<HitTarget> | null = null;
+    function positionFeedback() {
+      if (!feedback) return;
+      feedback.target.mesh.getWorldPosition(center).project(camera);
+      ring.style.left = `${(center.x + 1) * 50}%`;
+      ring.style.top = `${(1 - center.y) * 50}%`;
+    }
+
     function render() {
-      if (!lifecycle.signal.aborted) renderer.render(scene, camera);
+      if (lifecycle.signal.aborted) return;
+      renderer.render(scene, camera);
+      positionFeedback();
     }
 
     // ResizeObserver also delivers the initial size before paint.
@@ -86,6 +112,15 @@ export function mountScene(container: HTMLElement) {
         kit.setHiHatState(state);
         renderer.shadowMap.needsUpdate = true;
         render();
+      },
+      setFeedback(next: PracticeFeedback<HitTarget> | null) {
+        if (lifecycle.signal.aborted || feedback === next) return;
+        feedback = next;
+        ring.hidden = !feedback;
+        if (feedback) {
+          ring.dataset.result = feedback.result;
+          positionFeedback();
+        }
       },
       dispose: lifecycle.dispose,
     };

@@ -6,15 +6,15 @@ export function mountPointerPicking(
   canvas: HTMLCanvasElement,
   camera: Camera,
   targets: readonly HitTarget[],
-  onAction: (action: HitTarget["action"]) => void,
+  onTarget: (target: HitTarget) => void,
 ) {
   const lifecycle = createLifecycle();
   const raycaster = new Raycaster();
   const pointer = new Vector2();
-  const actions = new Map<Object3D, HitTarget["action"]>(
-    targets.map(({ mesh, action }) => [mesh, action]),
+  const byMesh = new Map<Object3D, HitTarget>(
+    targets.map((target) => [target.mesh, target]),
   );
-  const meshes = [...actions.keys()];
+  const meshes = [...byMesh.keys()];
 
   canvas.addEventListener(
     "pointerdown",
@@ -32,8 +32,8 @@ export function mountPointerPicking(
       const [hit] = raycaster.intersectObjects(meshes, false);
       if (!hit) return;
 
-      const action = actions.get(hit.object);
-      if (action) onAction(action);
+      const target = byMesh.get(hit.object);
+      if (target) onTarget(target);
     },
     { signal: lifecycle.signal },
   );

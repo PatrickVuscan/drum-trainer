@@ -1,18 +1,18 @@
 import "./notation.css";
 import { createLifecycle } from "../app/lifecycle.ts";
-import { PRACTICE_NOTES } from "../domain/practiceNotes.ts";
+import { PRACTICE_NOTES, type PracticeNote } from "../domain/practiceNotes.ts";
 import { prepareNotation } from "./fonts.ts";
 import { renderPracticeNote } from "./renderPracticeNote.ts";
 
-export function mountNotationPrototype(container: HTMLElement) {
+export function mountNotationView(
+  preview: HTMLDivElement,
+  container: HTMLElement,
+) {
   const lifecycle = createLifecycle();
   lifecycle.addCleanup(() => container.replaceChildren());
+  lifecycle.addCleanup(() => preview.replaceChildren());
   const ready = prepareNotation().then(() => {
     if (lifecycle.signal.aborted) return;
-    const preview = document.createElement("div");
-    preview.className = "notation-preview";
-    renderPracticeNote(preview, PRACTICE_NOTES[0]);
-
     const review = document.createElement("details");
     review.className = "notation-review";
     const summary = document.createElement("summary");
@@ -30,11 +30,14 @@ export function mountNotationPrototype(container: HTMLElement) {
       gallery.append(card);
     }
     review.append(summary, gallery);
-    container.replaceChildren(preview, review);
+    container.replaceChildren(review);
   });
 
   return {
     ready,
+    showNote(note: PracticeNote) {
+      renderPracticeNote(preview, note);
+    },
     dispose: lifecycle.dispose,
   };
 }

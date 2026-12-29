@@ -17,6 +17,7 @@ type Dependencies = {
   createContext?: () => AudioContext;
   fetchSample?: typeof fetch;
 };
+type AudioSessionNavigator = Navigator & { audioSession?: { type: string } };
 
 async function finishBatch(jobs: Promise<unknown>[]) {
   const results = await Promise.allSettled(jobs);
@@ -42,6 +43,7 @@ export function createDrumAudio(
   let retryDownloads = false;
   let downloads: Promise<void> | undefined;
   let enabling: Promise<void> | undefined;
+  let restoreAudioSession: (() => void) | undefined;
   let status: AudioStatus = { phase: "off", muted: true };
 
   function notify(
@@ -103,9 +105,27 @@ export function createDrumAudio(
     }
   }
 
+  function useMediaPlayback() {
+    if (restoreAudioSession) return;
+    const session = (globalThis.navigator as AudioSessionNavigator | undefined)
+      ?.audioSession;
+    if (!session || session.type === "playback") return;
+    const previousType = session.type;
+    session.type = "playback";
+    restoreAudioSession = () => {
+      if (session.type === "playback") session.type = previousType;
+    };
+  }
+
+  function releaseMediaPlayback() {
+    restoreAudioSession?.();
+    restoreAudioSession = undefined;
+  }
+
   function mute() {
     if (master) master.gain.value = 0;
     stopAll();
+    releaseMediaPlayback();
     publish({ muted: true });
   }
 
@@ -121,6 +141,7 @@ export function createDrumAudio(
     if (lifecycle.signal.aborted) return Promise.resolve();
     if (enabling) return enabling;
     try {
+      useMediaPlayback();
       if (!context) {
         context = createContext();
         master = context.createGain();
@@ -223,6 +244,7 @@ export function createDrumAudio(
 
   lifecycle.addCleanup(() => {
     stopAll();
+    releaseMediaPlayback();
     master?.disconnect();
     if (context && context.state !== "closed")
       void context.close().catch((error: unknown) => {
@@ -246,8 +268,16 @@ export function createDrumAudio(
     mute,
     strike,
     chokeHiHat,
-    stopPlayback: stopAll,
-    reconcileSuspension,
+    setPageVisible(visible: boolean) {
+      if (lifecycle.signal.aborted) return;
+      if (visible) {
+        reconcileSuspension();
+        if (!status.muted) useMediaPlayback();
+      } else {
+        stopAll();
+        releaseMediaPlayback();
+      }
+    },
     getStatus: (): AudioStatus => ({ ...status }),
     subscribe(listener: (status: AudioStatus) => void) {
       if (lifecycle.signal.aborted) return () => undefined;

@@ -45,24 +45,24 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 
 ## Ordered tasks
 
-| ID  | Task                                              | Mode       | Status |
-| --- | ------------------------------------------------- | ---------- | ------ |
-| T01 | Runnable application shell                        | DIRECT     | Done   |
-| T02 | Shared practice note model and notation prototype | DIRECT     | Done   |
-| T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Done   |
-| T04 | First Three.js scene and camera                   | **GUIDED** | Done   |
-| T05 | First drum as a reusable kit part                 | **GUIDED** | Done   |
-| T06 | Complete kit and settle camera framing            | DIRECT     | Done   |
-| T07 | First pointer raycast and hit target              | **GUIDED** | Done   |
-| T08 | Practice state, feedback and hi-hat rules         | DIRECT     | Done   |
-| T09 | Integrate audio with practice                     | DIRECT     | Done   |
-| T10 | Options, legend and accessible interaction        | DIRECT     | Done   |
-| T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Done   |
-| T12 | Studio backdrop and scene polish                  | DIRECT     | Done   |
-| T13 | Browser/device validation and notation review     | DIRECT     | Todo   |
-| T14 | Static deployment and deployed checks             | DIRECT     | Todo   |
-| T15 | Optional drumstick/pedal animation                | DIRECT     | Todo   |
-| T16 | Optional React Three Fiber migration              | DIRECT     | Todo   |
+| ID  | Task                                              | Mode       | Status  |
+| --- | ------------------------------------------------- | ---------- | ------- |
+| T01 | Runnable application shell                        | DIRECT     | Done    |
+| T02 | Shared practice note model and notation prototype | DIRECT     | Done    |
+| T03 | Audio feasibility prototype and sample sourcing   | DIRECT     | Done    |
+| T04 | First Three.js scene and camera                   | **GUIDED** | Done    |
+| T05 | First drum as a reusable kit part                 | **GUIDED** | Done    |
+| T06 | Complete kit and settle camera framing            | DIRECT     | Done    |
+| T07 | First pointer raycast and hit target              | **GUIDED** | Done    |
+| T08 | Practice state, feedback and hi-hat rules         | DIRECT     | Done    |
+| T09 | Integrate audio with practice                     | DIRECT     | Done    |
+| T10 | Options, legend and accessible interaction        | DIRECT     | Done    |
+| T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Done    |
+| T12 | Studio backdrop and scene polish                  | DIRECT     | Done    |
+| T13 | Browser/device validation and notation review     | DIRECT     | Blocked |
+| T14 | Static deployment and deployed checks             | DIRECT     | Todo    |
+| T15 | Optional drumstick/pedal animation                | DIRECT     | Todo    |
+| T16 | Optional React Three Fiber migration              | DIRECT     | Todo    |
 
 ### T01 — Runnable application shell
 
@@ -198,4 +198,10 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
 - **T10:** added optional kit labels, a collapsible 11-note legend, and Auto/On/Off text and symbol feedback. Tab and Enter/Space activate the same kit commands as pointer picking. The live region reports correctness in every feedback mode. Screen reader testing remains for T13.
 - **T11:** added in-page recovery for renderer and notation failures. Retry rebuilds practice while preserving settings and audio. Tight layouts pause kit input and keep resize guidance visible when the app is taller than the viewport. Returning to the tab reconciles elapsed feedback, and audio retries refetch samples that failed to decode.
 - **T12:** lowered and tightened the throne view in a deeper studio with an original wall and [CC0 wood floor](ASSETS.md#studio). Angled the keyboard, sunburst guitar and teal bass toward the jam circle with a stool behind the keys. Routed the instruments and shock-mounted condenser mic to the amps. Scenery stays outside picking and camera fitting. Strike targets follow the cymbal profiles, including both hi-hat plates. Tuned shadows, lighting, staff, labels and feedback, capped resolution and kept the gradient fallback for failed images.
+- **T13:** reviewed the production staff and all 11 legend entries against [Drumeo’s drum key and hi-hat examples](https://www.drumeo.com/beat/how-to-read-drum-music/). Verified the percussion clef, upward stems, filled drum heads, X cymbal heads and closed `+` / open `o` hi-hat marks. Both extensions render as specified: Tom 4 on the second line and Crash 2 in the space above the first ledger line.
+  - **Chromium on macOS:** answered all 11 notes with the mouse at desktop size. Hit all 12 targets with emulated landscape touch, including both pedals and both kick targets. Checked a smaller landscape window, portrait guidance and picking after resize. Rapid retries, correct-answer lockout, hi-hat reset and expired feedback reconciliation passed.
+  - **Native WebKit on macOS:** answered all 11 notes with dispatched pointer events in a small landscape WKWebView and decoded all 11 FLAC samples with offline Web Audio.
+  - **Safari device checks:** desktop Safari looked good in manual review. A physical iPhone registered landscape taps and showed feedback. The snare played with Silent Mode on after enabled sound began requesting the `playback` audio session.
+  - **Audio, accessibility and recovery:** Chromium decoded all 11 samples and passed overlap, mute, choke/reset and silent fallback/retry checks. Keyboard focus, live-region text, Auto/On/Off, increased contrast, forced colors and reduced motion passed. Simulated missing WebGL 2, font and backdrop failures, plus repeated WebGL context losses. Recovery kept one kit and one set of controls. On the Apple M4 Pro, the scene drew only when needed and stayed within its four-million-pixel buffer cap at high device pixel ratio.
+  - **Remaining:** Firefox was unavailable and the browser download was blocked. Finish the landscape touch pass on the iPhone. Confirm spoken feedback with a screen reader and listen to all samples and hi-hat transitions on real output.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.

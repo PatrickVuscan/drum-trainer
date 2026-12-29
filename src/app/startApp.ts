@@ -206,10 +206,7 @@ export function startApp(): App {
 
     document.addEventListener(
       "visibilitychange",
-      () => {
-        if (document.hidden) audio.stopPlayback();
-        else audio.reconcileSuspension();
-      },
+      () => audio.setPageVisible(!document.hidden),
       { signal: lifecycle.signal },
     );
     void loadPractice();

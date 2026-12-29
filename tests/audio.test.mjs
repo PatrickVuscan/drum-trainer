@@ -110,6 +110,37 @@ test("prefetches silently; enable creates/resumes context synchronously and deco
   for (const id of Object.keys(SAMPLES)) assert.equal(audio.strike(id), true);
 });
 
+test("requests media playback only while sound is enabled in the foreground", async (t) => {
+  const session = { type: "ambient" };
+  t.mock.getter(globalThis, "navigator", () => ({ audioSession: session }));
+  const { audio, context } = setup(t);
+  assert.equal(session.type, "ambient");
+
+  const enabled = audio.enable();
+  assert.equal(session.type, "playback");
+  await enabled;
+  audio.strike("snare");
+  audio.setPageVisible(false);
+  assert.equal(session.type, "ambient");
+  assert.deepEqual(context.sources[0].stops, [0]);
+
+  audio.setPageVisible(true);
+  assert.equal(session.type, "playback");
+  assert.equal(context.sources.length, 1);
+  audio.mute();
+  audio.setPageVisible(true);
+  assert.equal(session.type, "ambient");
+
+  await audio.enable();
+  context.state = "interrupted";
+  context.dispatchEvent(new Event("statechange"));
+  assert.equal(session.type, "ambient");
+  await audio.enable();
+  assert.equal(session.type, "playback");
+  audio.dispose();
+  assert.equal(session.type, "ambient");
+});
+
 test("rapid hits overlap; ended sources disconnect; mute stops active and future hits", async (t) => {
   const { audio, context } = setup(t);
   await audio.enable();

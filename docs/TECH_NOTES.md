@@ -79,6 +79,7 @@ Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed cons
 - Startup owns one audio instance shared by kit strikes and the header sound control. Strikes play independently of scoring and use the hi-hat state at impact. Browser suspension mutes and stops voices; resuming requires an explicit enable gesture and never replays old hits.
 - Use one shared AudioContext and reusable decoded sample buffers, with a fresh playback source for each strike so hits can overlap.
 - Create/resume audio directly from the sound-enable gesture. Handle suspension when returning from the background.
+- Where available, request an [Audio Session](https://developer.mozilla.org/en-US/docs/Web/API/AudioSession/type) of type `playback` for enabled sound so iPhone Safari treats drum hits as media audio in Silent Mode. This can pause other media. Restore the previous type on mute, suspension, backgrounding and teardown.
 - Track ringing open-hi-hat sounds together. Closing the pedal, striking it closed or resetting for the next practice note chokes them with a short fade to avoid clicks.
 - Use per-sound gain and a master mute; leave headroom for overlapping hits and release finished sources. Muting stops active and future sounds.
 

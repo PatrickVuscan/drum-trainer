@@ -60,7 +60,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | T11 | Complete startup, recovery and lifecycle handling | DIRECT     | Done    |
 | T12 | Studio backdrop and scene polish                  | DIRECT     | Done    |
 | T13 | Browser/device validation and notation review     | DIRECT     | Blocked |
-| T14 | Static deployment and deployed checks             | DIRECT     | Todo    |
+| T14 | Static deployment and deployed checks             | DIRECT     | Done    |
 | T15 | Optional drumstick/pedal animation                | DIRECT     | Todo    |
 | T16 | Optional React Three Fiber migration              | DIRECT     | Todo    |
 
@@ -206,4 +206,5 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
   - **Settings and audio activation:** the gear opens a scrollable dialog with switches, grouped choices, the legend and credits. Keyboard instructions stay on the kit’s accessible label. The first trusted click enables sound, and Settings handles mute and retry. Verified touch and keyboard activation, both ways to close the dialog and focus return in Chromium.
   - **Audio, accessibility and recovery:** Chromium decoded all 11 samples and passed overlap, mute, choke/reset and silent fallback/retry checks. Keyboard focus, live-region text, Auto/On/Off, increased contrast, forced colors and reduced motion passed. Simulated missing WebGL 2, font and backdrop failures, plus repeated WebGL context losses. Recovery kept one kit and one set of controls. On the Apple M4 Pro, the scene drew only when needed and stayed within its four-million-pixel buffer cap at high device pixel ratio.
   - **Remaining:** Firefox was unavailable and the browser download was blocked. Finish the portrait and landscape touch passes on the iPhone, including first-tap sound activation. Confirm spoken feedback with a screen reader and listen to all samples and hi-hat transitions on real output.
+- **T14:** deployed [drum.patrickvuscan.com](https://drum.patrickvuscan.com/). The static build sets security and cache headers.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.

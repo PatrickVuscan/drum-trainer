@@ -10,9 +10,8 @@ Practice reading drum notation by matching a written note to a piece of the kit.
 - A 3D drum kit seen from the drummer’s throne (right-handed, fixed camera), modeled loosely on an e-kit with four toms.
 - A short staff with a percussion clef floating above the kit, showing one note.
 - A deep recording studio with light wood and open floor. Angle the keyboard, guitar and bass toward the open center of the jam circle. Connect them and the vocal mic to the amps. Equipment is decorative. No musicians in v1.
-- Toggles for piece labels (off by default) and sound (off until the user enables it).
-- An accessibility setting for additional correctness symbols and text; see Accessibility below.
-- Desktop and laptop first; landscape touch should work. Portrait phones are out of scope.
+- A Settings dialog for sound, shell finish, piece labels and additional correctness feedback. Include the notation legend and sample credits. Close it with the X or Escape.
+- Support desktop, laptop and touch in portrait and landscape. On narrow screens, show the drum icon alone beside a larger centered staff. Keep both pedals visible.
 - Support the latest major browsers with WebGL 2; show a useful message if unavailable.
 
 ## Kit and notation
@@ -76,12 +75,12 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 
 - A distinct sound for each of the 11 practice notes.
 - Closing the hi-hat, or striking it closed, cuts off a ringing open hi-hat.
-- Muting stops active and future sounds. Silent practice remains available if sound is off or fails.
+- Muting in Settings stops active and future sounds. Silent practice remains available if sound is off or fails.
 
 ## First load
 
 - Show loading status; enable scoring only when the kit and notation are ready.
-- Start silently. Enable sound through a user gesture and show its loading/readiness state independently of practice.
+- Start silently and enable sound on the first click, tap or keyboard activation. Show audio readiness and retry in Settings. Hits before sound is ready still score immediately.
 - Give useful messages and recovery options for WebGL, font or audio failures and layouts too small to use. See TECH_NOTES.md for startup guidance.
 
 ## Done when
@@ -89,7 +88,7 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 - All 11 practice notes can be shown and answered.
 - Each piece and pedal is visible and clickable without selecting a neighbor.
 - Resizing the window keeps the kit framed and clicks accurate.
-- Check latest browsers, landscape touch and smaller windows, including pedal visibility.
+- Check latest browsers, portrait and landscape touch, and smaller windows, including pedal visibility.
 - Verify rapid retries and hits/pedal changes during feedback follow the overlap rules.
 - Verify sound enabling, mute, overlapping hits, hi-hat choke/reset and silent fallback.
 - Verify accessibility settings, keyboard operation, screen-reader feedback and reduced motion.

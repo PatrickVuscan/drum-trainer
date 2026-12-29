@@ -5,47 +5,48 @@ import type { AudioStatus, createDrumAudio } from "../audio/audio.ts";
 const messages: Record<AudioStatus["phase"], string> = {
   off: "Sound off",
   loading: "Loading sound…",
-  ready: "Sound ready",
+  ready: "",
   suspended: "Sound paused by the browser",
-  error: "Sound unavailable. You can continue silently.",
+  error: "Sound unavailable. Switch on to retry.",
 };
 
 export function mountSoundControl(
   container: HTMLElement,
   audio: Pick<
     ReturnType<typeof createDrumAudio>,
-    "enable" | "mute" | "getStatus" | "subscribe"
+    "enable" | "mute" | "subscribe"
   >,
 ) {
   const lifecycle = createLifecycle();
-  const control = document.createElement("div");
-  control.className = "sound-control";
-  const button = document.createElement("button");
-  button.type = "button";
+  const control = document.createElement("label");
+  control.className = "settings-row sound-control";
+  const title = document.createElement("span");
+  title.textContent = "Sound";
   const status = document.createElement("span");
   status.setAttribute("role", "status");
-  button.addEventListener(
-    "click",
+  title.append(status);
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.className = "settings-switch";
+  toggle.setAttribute("role", "switch");
+  toggle.setAttribute("aria-label", "Sound");
+  toggle.addEventListener(
+    "change",
     () => {
-      if (audio.getStatus().muted) void audio.enable();
+      if (toggle.checked) void audio.enable();
       else audio.mute();
     },
     { signal: lifecycle.signal },
   );
 
-  control.append(button, status);
+  control.append(title, toggle);
   container.append(control);
   lifecycle.addCleanup(() => control.remove());
   lifecycle.addCleanup(
     audio.subscribe(({ phase, muted }) => {
-      status.textContent =
-        phase === "ready" && muted ? "Sound muted" : messages[phase];
-      button.disabled = phase === "loading";
-      button.textContent = !muted
-        ? "Mute sound"
-        : phase === "error"
-          ? "Retry sound"
-          : "Enable sound";
+      status.textContent = messages[phase];
+      toggle.checked = !muted;
+      toggle.disabled = phase === "loading" && muted;
     }),
   );
   return lifecycle;

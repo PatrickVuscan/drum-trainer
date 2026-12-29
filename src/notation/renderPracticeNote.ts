@@ -33,6 +33,7 @@ export function renderPracticeNote(
   const note = new StaveNote({
     keys: [practiceNote.key],
     duration: "q",
+    alignCenter: true,
     clef: "treble",
     stemDirection: Stem.UP,
   });
@@ -52,7 +53,10 @@ export function renderPracticeNote(
   if (!svg) throw new Error("Notation SVG was not created.");
   svg.style.removeProperty("width");
   svg.style.removeProperty("height");
-  svg.setAttribute("viewBox", "0 0 220 180");
+  // Keep the full staff and hi-hat marks with less vertical whitespace.
+  const viewHeight = 119;
+  svg.setAttribute("viewBox", `0 38 220 ${viewHeight}`);
+  svg.setAttribute("height", String(viewHeight));
   svg.setAttribute("role", "img");
   // Keep the answer out of the practice note's accessible name.
   svg.setAttribute("aria-label", "Percussion staff with one quarter note");

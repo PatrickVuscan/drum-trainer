@@ -6,7 +6,7 @@
 }
 
 .notation-preview {
-  margin-inline-start: auto;
+  justify-self: center;
   pointer-events: none;
 }
 
@@ -16,10 +16,16 @@
   height: auto;
 }
 
+@media (width < 34rem) {
+  .notation-preview svg {
+    width: min(58vw, 36dvh, 15rem);
+  }
+}
+
 .notation-review summary {
   cursor: pointer;
   width: fit-content;
-  margin: auto;
+  padding-block: 0.55rem;
 }
 
 .notation-review summary:focus-visible {
@@ -29,14 +35,15 @@
 
 .notation-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-small);
-  margin-top: var(--space-medium);
+  margin-block: var(--space-small);
 }
 
 .notation-gallery figure {
   margin: 0;
-  padding-bottom: var(--space-small);
+  padding: 0.25rem 0.35rem var(--space-small);
+  text-align: center;
 }
 
 .notation-gallery svg {

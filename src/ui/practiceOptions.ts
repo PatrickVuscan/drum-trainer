@@ -1,3 +1,4 @@
+import { settingChoices } from "./settingChoices.ts";
 import { createLifecycle } from "../app/lifecycle.ts";
 import "./practiceOptions.css";
 
@@ -14,27 +15,35 @@ export function mountPracticeOptions(
   const labels = document.createElement("label");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
-  labels.append(checkbox, " Kit labels");
+  checkbox.className = "settings-switch";
+  checkbox.setAttribute("role", "switch");
+  labels.className = "settings-row";
+  labels.append("Kit labels", checkbox);
   checkbox.addEventListener("change", () => setLabels(checkbox.checked), {
     signal,
   });
 
-  const additional = document.createElement("label");
-  const select = document.createElement("select");
-  for (const mode of ["Auto", "On", "Off"]) {
-    select.add(new Option(mode));
-  }
-  additional.append("Additional feedback ", select);
+  let mode = "Auto";
+  const additional = settingChoices({
+    title: "Additional feedback",
+    name: "feedback",
+    values: ["Auto", "On", "Off"],
+    initial: mode,
+    select(value) {
+      mode = value;
+      updateFeedback();
+    },
+    signal,
+  });
   const preference = matchMedia(
     "(prefers-contrast: more), (prefers-contrast: custom), (forced-colors: active)",
   );
   function updateFeedback() {
     setAdditionalFeedback(
-      select.value === "On" || (select.value === "Auto" && preference.matches),
+      mode === "On" || (mode === "Auto" && preference.matches),
     );
   }
   preference.addEventListener("change", updateFeedback, { signal });
-  select.addEventListener("change", updateFeedback, { signal });
   updateFeedback();
 
   options.append(labels, additional);

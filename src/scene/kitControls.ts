@@ -29,7 +29,7 @@ export function mountKitControls(
   group.setAttribute("role", "group");
   group.setAttribute(
     "aria-label",
-    "Kit controls. Tab to a piece or pedal and press Enter or Space.",
+    "Kit controls. Tab to a kit piece or pedal. Press Enter or Space.",
   );
   container.append(group);
   lifecycle.addCleanup(() => group.remove());

@@ -9,6 +9,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: manipulation;
 }
 
 .scene-feedback-ring {
@@ -78,6 +79,7 @@
 
 .scene-announcement {
   position: absolute;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -115,7 +117,7 @@
   inset-inline: auto calc(100% + 0.35rem);
 }
 
-@container (height < 32rem) {
+@container (height < 32rem) or (width < 30rem) {
   .scene-kit-control {
     padding-inline: 0.18rem;
   }
@@ -148,5 +150,11 @@
   .scene-kit-control[data-target="ride"],
   .scene-kit-control[data-target="tom-3"] {
     transform: translate(-15%, -50%);
+  }
+}
+
+@container (width < 30rem) and (aspect-ratio < 1) {
+  .scene-kit-control[data-target="hi-hat-pedal"] {
+    transform: translate(-30%, 60%);
   }
 }

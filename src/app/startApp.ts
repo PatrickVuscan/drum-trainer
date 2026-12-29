@@ -8,9 +8,7 @@ import { mountNotationView } from "../notation/mountNotationView.ts";
 import { createLifecycle } from "./lifecycle.ts";
 import { createDrumAudio } from "../audio/audio.ts";
 import { resolveSamples } from "../audio/samples.ts";
-import { mountSoundControl } from "../ui/soundControl.ts";
-import { mountFinishSelector } from "../ui/finishSelector.ts";
-import { mountPracticeOptions } from "../ui/practiceOptions.ts";
+import { mountSettings } from "../ui/settings.ts";
 import { mountScene } from "../scene/mountScene.ts";
 import { DEFAULT_FINISH } from "../scene/kit/colors.ts";
 import { createLogger } from "../lib/logger.ts";
@@ -27,17 +25,27 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 
 export function startApp(): App {
   const status = requireElement("#loading-status");
-  const audioContainer = requireElement("#sound-control");
   const notationContainer = requireElement("#notation");
   const sceneContainer = requireElement("#scene-preview");
   const preview = requireElement<HTMLDivElement>("#practice-note");
-  const header = requireElement(".app-header");
+  const trigger = requireElement<HTMLButtonElement>(".settings-trigger");
+  const dialog = requireElement<HTMLDialogElement>(".settings-dialog");
 
   const lifecycle = createLifecycle();
   try {
     const audio = createDrumAudio(resolveSamples(import.meta.env.BASE_URL));
     lifecycle.addCleanup(audio.dispose);
-    lifecycle.addCleanup(mountSoundControl(audioContainer, audio).dispose);
+
+    function enableSoundOnClick(event: MouseEvent) {
+      if (!event.isTrusted) return;
+      document.removeEventListener("click", enableSoundOnClick, true);
+      if (audio.getStatus().phase === "off") void audio.enable();
+    }
+    // On touch, Safari grants activation at the end of the tap.
+    document.addEventListener("click", enableSoundOnClick, {
+      capture: true,
+      signal: lifecycle.signal,
+    });
 
     const loading = mountLoadingStatus(status);
     lifecycle.addCleanup(loading.dispose);
@@ -52,23 +60,21 @@ export function startApp(): App {
     lifecycle.addCleanup(() => attempt?.dispose());
 
     lifecycle.addCleanup(
-      mountFinishSelector(header, (value) => {
-        finish = value;
-        scene?.setShellFinish(value);
-      }).dispose,
-    );
-    lifecycle.addCleanup(
-      mountPracticeOptions(
-        header,
-        (value) => {
+      mountSettings(trigger, dialog, {
+        audio,
+        setFinish(value) {
+          finish = value;
+          scene?.setShellFinish(value);
+        },
+        setLabels(value) {
           labels = value;
           scene?.setLabels(value);
         },
-        (value) => {
+        setAdditionalFeedback(value) {
           additionalFeedback = value;
           scene?.setAdditionalFeedback(value);
         },
-      ).dispose,
+      }).dispose,
     );
 
     function updateLayout() {
@@ -76,7 +82,6 @@ export function startApp(): App {
       const bounds = sceneContainer.getBoundingClientRect();
       usableLayout =
         bounds.width >= 320 &&
-        (bounds.width >= 480 || bounds.width >= window.innerHeight) &&
         bounds.height >= 160 &&
         window.innerHeight >= 280;
       sceneContainer.inert = !usableLayout;
@@ -84,7 +89,7 @@ export function startApp(): App {
         usableLayout ? "ready" : "guidance",
         usableLayout
           ? ""
-          : "Rotate to landscape or enlarge the window to use the kit.",
+          : "Enlarge the window or rotate your device to make room for the kit.",
       );
     }
 

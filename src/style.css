@@ -15,8 +15,7 @@
 
   --space-small: 0.75rem;
   --space-medium: 1.5rem;
-  --overlay-clearance: 7rem;
-  --content-max-width: 38rem;
+  --color-accent: #f3c477;
 
   font-family: var(--font-family);
   color: var(--color-text);

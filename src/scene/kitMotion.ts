@@ -15,7 +15,7 @@ export function mountKitMotion(
   lifecycle.addCleanup(sticks.dispose);
   let reduced = false;
   const motions = new Map<
-    HitTarget["id"] | "stick",
+    HitTarget["id"] | "left-stick" | "right-stick",
     (now: number) => boolean
   >();
   let frame: number | undefined;
@@ -28,7 +28,7 @@ export function mountKitMotion(
     if (lifecycle.signal.aborted) return;
     let shadowsChanged = false;
     for (const [id, update] of motions) {
-      if (id !== "stick") shadowsChanged = true;
+      if (id !== "left-stick" && id !== "right-stick") shadowsChanged = true;
       if (!update(now)) motions.delete(id);
     }
     render(shadowsChanged);
@@ -36,7 +36,7 @@ export function mountKitMotion(
   }
 
   function play(
-    id: HitTarget["id"] | "stick",
+    id: HitTarget["id"] | "left-stick" | "right-stick",
     duration: number,
     pose: (progress: number) => void,
   ) {
@@ -102,6 +102,8 @@ export function mountKitMotion(
       return;
     }
     const tilt = kit.cymbals.get(id);
+    const stroke = sticks.strike(target, !!tilt);
+    play(stroke.id, 900, stroke.pose);
     if (!tilt) return;
     const hat = id === "hi-hat";
     const ride = id === "ride";
@@ -125,21 +127,11 @@ export function mountKitMotion(
     });
   }
 
-  function correct(target: HitTarget) {
-    if (lifecycle.signal.aborted || reduced || target.action.type !== "strike")
-      return;
-    const id = target.action.pieceId;
-    if (id === "kick") return;
-    const cymbal = kit.cymbals.has(id);
-    play("stick", 900, (t) => sticks.pose(target, cymbal, t));
-  }
-
   return {
     positionSticks: sticks.position,
     setReducedMotion,
     setHiHatState,
     strike,
-    correct,
     dispose: lifecycle.dispose,
   };
 }

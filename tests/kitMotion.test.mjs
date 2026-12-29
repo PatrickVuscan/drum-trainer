@@ -83,7 +83,7 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   const down = toe();
   motion.setHiHatState("open");
   motion.strike(target("ride"));
-  motion.correct(target("snare"));
+  motion.strike(target("snare"));
   advance(45);
   const partial = hat.position.y;
   assert.ok(partial > 0 && toe() > down);
@@ -95,7 +95,7 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   assert.equal(hat.position.y, 0);
   assert.equal(toe(), down);
   motion.strike(target("kick"));
-  motion.correct(target("snare"));
+  motion.strike(target("snare"));
   assert.equal(frames.size, 0);
   motion.setReducedMotion(false);
   assert.equal(scene.getObjectByName("drumsticks").visible, true);
@@ -140,7 +140,7 @@ test("first-person sticks reach the intended surface across layouts and return t
           : [right, left];
       const rest = active.position.clone();
       const other = idle.position.clone();
-      motion.correct(piece);
+      motion.strike(piece);
       advance(117);
       motion.positionSticks(camera);
       const tip = active.position.clone().project(camera);
@@ -151,10 +151,33 @@ test("first-person sticks reach the intended surface across layouts and return t
         id + " at " + aspect,
       );
       assert.deepEqual(idle.position, other);
-      advance(850);
+      advance(1500);
       motion.positionSticks(camera);
       assert.deepEqual(active.position, rest);
       assert.equal(frames.size, 0);
     }
   }
+});
+
+test("rapid strikes overlap across sticks and redirect a moving stick without snapping back", (t) => {
+  const { motion, kit, advance, target, scene } = setup(t);
+  const camera = createThroneCamera();
+  frameKit(camera, kit.group, 2);
+  const left = scene.getObjectByName("left-stick");
+  const right = scene.getObjectByName("right-stick");
+  motion.positionSticks(camera);
+  const rest = right.position.clone();
+  motion.strike(target("snare"));
+  advance(117);
+  motion.positionSticks(camera);
+  const impact = left.position.clone();
+  motion.strike(target("tom-1"));
+  motion.strike(target("tom-2"));
+  advance(0);
+  motion.positionSticks(camera);
+  assert.deepEqual(left.position, impact);
+  advance(117);
+  motion.positionSticks(camera);
+  assert.notDeepEqual(left.position, impact);
+  assert.notDeepEqual(right.position, rest);
 });

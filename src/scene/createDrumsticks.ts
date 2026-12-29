@@ -56,22 +56,34 @@ export function createDrumsticks() {
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
   const finish = part.material(0xffffff);
   finish.vertexColors = true;
-  const sticks = [-1, 1].map((side) => {
+  type Pose = { x: number; y: number; gripX: number };
+  type Stroke = {
+    target: HitTarget;
+    cymbal: boolean;
+    progress: number;
+    start?: Pose;
+  };
+  function createStick(side: number) {
     const mesh = part.mesh(geometry, finish);
-    mesh.name = side < 0 ? "left-stick" : "right-stick";
+    const id = side < 0 ? "left-stick" : "right-stick";
+    mesh.name = id;
     mesh.castShadow = mesh.receiveShadow = false;
-    return { mesh, side };
-  });
+    const stick: {
+      id: typeof id;
+      mesh: typeof mesh;
+      side: number;
+      stroke?: Stroke;
+      current?: Pose;
+    } = { id, mesh, side };
+    return stick;
+  }
+  const sticks = [createStick(-1), createStick(1)] as const;
 
   const tip = new Vector3();
   const up = new Vector3(0, 1, 0);
   const ray = new Ray();
   const reach = new Sphere(new Vector3(), length);
   const direction = new Vector3();
-  let stroke:
-    | { side: number; target: HitTarget; cymbal: boolean; progress: number }
-    | undefined;
-
   function position(camera: PerspectiveCamera) {
     if (!part.group.visible) return;
     const { aspect } = camera;
@@ -79,17 +91,22 @@ export function createDrumsticks() {
     const restX = Math.min(0.78 - 0.16 * narrow, 1.04 / aspect);
     const restY =
       -0.67 + 0.08 * narrow + 0.3 * MathUtils.smoothstep(aspect, 1.1, 1.8);
+    const restGrip = Math.min(1.1 - 0.1 * narrow, 1.94 / aspect);
     ray.origin.copy(camera.position);
-    for (const { side, mesh } of sticks) {
+    for (const stick of sticks) {
+      const { side, mesh, stroke } = stick;
       let x = side * restX;
       let y = restY;
-      let gripX = side * Math.min(1.1 - 0.1 * narrow, 1.94 / aspect);
-      if (stroke?.side === side) {
-        const { target, cymbal, progress } = stroke;
+      let gripX = side * restGrip;
+      if (stroke) {
+        const { target, cymbal, progress, start } = stroke;
+        const contact = 0.13;
+        if (start && progress < contact) {
+          ({ x, y, gripX } = start);
+        }
         tip.set(0, cymbal ? 0.025 : 0, cymbal ? 0.4 : 0.06);
         target.mesh.localToWorld(tip).project(camera);
         // Swing down through a short arc, rebound, then ease back to rest.
-        const contact = 0.13;
         const swing = Math.min(1, progress / contact);
         const back = MathUtils.clamp(
           (progress - contact) / (1 - contact),
@@ -104,8 +121,10 @@ export function createDrumsticks() {
           MathUtils.lerp(y, tip.y, extension) +
           0.18 * Math.sin(Math.PI * swing) +
           0.22 * Math.sin(Math.PI * Math.min(1, back * 2));
-        gripX = MathUtils.lerp(gripX, tip.x, extension * 0.32);
+        const gripAtContact = MathUtils.lerp(side * restGrip, tip.x, 0.32);
+        gripX = MathUtils.lerp(gripX, gripAtContact, extension);
       }
+      stick.current = { x, y, gripX };
       // Keep a rigid stick in the foreground. Its bead lies on the sightline
       // to the playing surface, at a fixed distance from the offscreen grip.
       reach.center
@@ -125,16 +144,23 @@ export function createDrumsticks() {
     }
   }
 
-  function pose(target: HitTarget, cymbal: boolean, progress: number) {
-    stroke =
-      progress < 1
-        ? {
-            target,
-            cymbal,
-            progress,
-            side: target.mesh.getWorldPosition(tip).x < 0 ? -1 : 1,
-          }
-        : undefined;
+  function strike(target: HitTarget, cymbal: boolean) {
+    const left = target.mesh.getWorldPosition(tip).x < 0;
+    const stick = sticks[left ? 0 : 1];
+    const stroke: Stroke = {
+      target,
+      cymbal,
+      progress: 0,
+      start: stick.stroke ? stick.current : undefined,
+    };
+    stick.stroke = stroke;
+    return {
+      id: stick.id,
+      pose(this: void, progress: number) {
+        stroke.progress = progress;
+        if (progress === 1) stick.stroke = undefined;
+      },
+    };
   }
-  return { group: part.group, position, pose, dispose: part.dispose };
+  return { group: part.group, position, strike, dispose: part.dispose };
 }

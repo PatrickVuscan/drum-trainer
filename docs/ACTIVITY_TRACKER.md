@@ -154,7 +154,7 @@ Configure `Cache-Control: public, max-age=31536000, immutable` for content-hashe
 
 ### T15 — Optional drumstick/pedal animation
 
-Only after T01–T14 are Done, animate a correct hit with floating drumsticks or kick-pedal motion. Respect reduced motion and preserve target selection, feedback and sound behavior.
+Only after T01–T14 are Done, animate strikes with first-person drumsticks or kick-pedal motion. Respect reduced motion and preserve target selection, feedback and sound behavior.
 
 **Done when:** animation adds no scoring/timing dependency, works with reduced motion and leaves v1 checks passing. This task is not required for v1.
 
@@ -208,4 +208,4 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
   - **Release review:** Patrick confirmed portrait and landscape iPhone touch, first-tap sound, and listening checks for all samples and hi-hat transitions. Firefox and spoken screen-reader feedback remain unverified and were accepted as release limitations.
 - **T14:** deployed [drum.patrickvuscan.com](https://drum.patrickvuscan.com/). Pushes to `main` deploy automatically. The static build sets security and cache headers. Bot protection challenges flagged traffic, and analytics records page views on deployed builds.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.
-- **T15:** added two first-person sticks. On a correct non-kick strike, the stick on that side reaches forward, rebounds and returns to rest. Both kick inputs drive the pedal and beater, and the hi-hat pedal follows opening, closing and reset. Cymbals rock toward the impact and settle, with less travel on the ride and closed hi-hat. Reduce motion in Settings follows the system by default. On hides the sticks, skips animations and keeps hi-hat changes immediate. Off enables animations. Vercel Analytics loads separately in production so blockers cannot stall startup.
+- **T15:** added two first-person sticks. On every non-kick strike, the stick on that side reaches forward, rebounds and returns to rest. Both kick inputs drive the pedal and beater, and the hi-hat pedal follows opening, closing and reset. Cymbals rock toward the impact and settle, with less travel on the ride and closed hi-hat. Reduce motion in Settings follows the system by default. On hides the sticks, skips animations and keeps hi-hat changes immediate. Off enables animations. Vercel Analytics loads separately in production so blockers cannot stall startup.

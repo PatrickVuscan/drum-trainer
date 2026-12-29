@@ -187,7 +187,6 @@ export function mountScene(
         if (feedback) {
           ring.dataset.result = feedback.result;
           const correct = feedback.result === "correct";
-          if (correct) motion.correct(feedback.target);
           const text = correct ? "Correct" : "Try again";
           message.textContent = `${correct ? "✓" : "✕"} ${text}`;
           announcement.replaceChildren(document.createTextNode(text));

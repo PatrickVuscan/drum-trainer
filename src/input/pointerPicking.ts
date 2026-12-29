@@ -11,9 +11,11 @@ export function mountPointerPicking(
   const lifecycle = createLifecycle();
   const raycaster = new Raycaster();
   const pointer = new Vector2();
-  const byMesh = new Map<Object3D, HitTarget>(
-    targets.map((target) => [target.mesh, target]),
-  );
+  const byMesh = new Map<Object3D, HitTarget>();
+  for (const target of targets) {
+    byMesh.set(target.mesh, target);
+    for (const mesh of target.extraMeshes ?? []) byMesh.set(mesh, target);
+  }
   const meshes = [...byMesh.keys()];
 
   canvas.addEventListener(

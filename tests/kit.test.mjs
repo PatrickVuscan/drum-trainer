@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Mesh, Raycaster, Vector3 } from "three";
+import { mountPointerPicking } from "../src/input/pointerPicking.ts";
+import { CYMBAL_LAYOUT } from "../src/scene/kit/layout.ts";
 import { PRACTICE_NOTES } from "../src/domain/practiceNotes.ts";
 import { createThroneCamera, frameKit } from "../src/scene/framing.ts";
 import { createKit } from "../src/scene/kit/createKit.ts";
@@ -118,6 +120,72 @@ test("the center of every piece and pedal picks the intended target after refram
       }
     }
   } finally {
+    kit.dispose();
+  }
+});
+
+test("pointer hits both cymbal rims and misses above the far rim after resize", () => {
+  const kit = createKit();
+  const camera = createThroneCamera();
+  const canvas = new EventTarget();
+  canvas.getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: 2,
+    height: 2,
+  });
+  const hits = [];
+  const picking = mountPointerPicking(
+    canvas,
+    camera,
+    kit.hitTargets,
+    ({ id }) => hits.push(id),
+  );
+
+  function click(disc, z) {
+    const point = disc.localToWorld(new Vector3(0, 0, z)).project(camera);
+    canvas.dispatchEvent(
+      Object.assign(new Event("pointerdown"), {
+        isPrimary: true,
+        button: 0,
+        clientX: 1 + point.x,
+        clientY: 1 - point.y,
+      }),
+    );
+    return hits.splice(0);
+  }
+
+  try {
+    for (const aspect of [2.8, 16 / 9, 1]) {
+      frameKit(camera, kit.group, aspect);
+      for (const state of ["closed", "open"]) {
+        kit.setHiHatState(state);
+        kit.group.updateMatrixWorld();
+        for (const { id, radius } of CYMBAL_LAYOUT) {
+          const discs = kit.group
+            .getObjectByName(id)
+            .getObjectsByProperty("isMesh", true)
+            .filter(
+              (mesh) =>
+                mesh.material.visible && mesh.geometry.type === "LatheGeometry",
+            );
+          const context = `${id} at aspect ${aspect} with hi-hat ${state}`;
+          const upper = discs.find((disc) => disc.rotation.x === 0);
+          assert.deepEqual(click(upper, -radius * 1.02), [], context);
+          for (const disc of discs) {
+            for (const side of [-1, 1]) {
+              assert.deepEqual(
+                click(disc, side * radius * 0.99),
+                [id],
+                context,
+              );
+            }
+          }
+        }
+      }
+    }
+  } finally {
+    picking.dispose();
     kit.dispose();
   }
 });

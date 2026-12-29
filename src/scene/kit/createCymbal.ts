@@ -104,19 +104,28 @@ export function createCymbal(radius: number, hiHat = false) {
     top.add(wing);
   }
 
+  // Match the visible bow and rim, filling the mounting hole under the washer.
+  const strikeGeometry = new LatheGeometry(
+    [...profile, new Vector2(0, profile.at(-1)!.y)],
+    discGeometry.parameters.segments,
+  );
+  const hitTarget = part.target(strikeGeometry);
+  hitTarget.material.side = DoubleSide;
+  const extraTargets = [];
   if (hiHat) {
     const lower = part.mesh(discGeometry, material);
     lower.rotation.x = Math.PI;
     lower.position.y = -0.025;
+    const lowerTarget = part.target(strikeGeometry);
+    lowerTarget.material.side = DoubleSide;
+    lowerTarget.position.copy(lower.position);
+    lowerTarget.rotation.copy(lower.rotation);
+    extraTargets.push(lowerTarget);
   }
 
-  const hitTarget = part.target(
-    new CylinderGeometry(radius * 0.97, radius * 0.97, 0.06, 48),
-  );
   function setHiHatState(state: HiHatState) {
     top.position.y = state === "open" ? lift : 0;
-    hitTarget.position.y = 0.07 + top.position.y;
+    hitTarget.position.y = top.position.y;
   }
-  setHiHatState("closed");
-  return { ...part, hitTarget, setHiHatState };
+  return { ...part, hitTarget, extraTargets, setHiHatState };
 }

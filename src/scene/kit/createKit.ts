@@ -20,6 +20,7 @@ type TargetAction =
 export type HitTarget = {
   id: PieceId | "kick-pedal" | "hi-hat-pedal";
   mesh: Mesh;
+  extraMeshes?: readonly Mesh[];
   action: TargetAction;
 };
 
@@ -110,6 +111,7 @@ export function createKit() {
           {
             id: "hi-hat",
             mesh: hiHat.cymbalTarget,
+            extraMeshes: hiHat.extraTargets,
             action: { type: "strike", pieceId: "hi-hat" },
           },
           {

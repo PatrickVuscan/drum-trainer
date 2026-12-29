@@ -9,13 +9,20 @@ type Settings = {
   audio: Parameters<typeof mountSoundControl>[1];
   setFinish: (finish: ShellFinish) => void;
   setLabels: (visible: boolean) => void;
+  setReducedMotion: (enabled: boolean) => void;
   setAdditionalFeedback: (visible: boolean) => void;
 };
 
 export function mountSettings(
   trigger: HTMLButtonElement,
   dialog: HTMLDialogElement,
-  { audio, setFinish, setLabels, setAdditionalFeedback }: Settings,
+  {
+    audio,
+    setFinish,
+    setLabels,
+    setAdditionalFeedback,
+    setReducedMotion,
+  }: Settings,
 ) {
   const lifecycle = createLifecycle();
   const { signal } = lifecycle;
@@ -29,7 +36,12 @@ export function mountSettings(
   lifecycle.addCleanup(() => dialog.close());
   lifecycle.addCleanup(mountSoundControl(controls, audio).dispose);
   lifecycle.addCleanup(
-    mountPracticeOptions(controls, setLabels, setAdditionalFeedback).dispose,
+    mountPracticeOptions(
+      controls,
+      setLabels,
+      setAdditionalFeedback,
+      setReducedMotion,
+    ).dispose,
   );
   lifecycle.addCleanup(mountFinishSelector(controls, setFinish).dispose);
 

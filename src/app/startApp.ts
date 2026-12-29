@@ -55,6 +55,7 @@ export function startApp(): App {
     let scene: ReturnType<typeof mountScene> | undefined;
     let finish = DEFAULT_FINISH;
     let labels = false;
+    let reducedMotion = false;
     let additionalFeedback = false;
     let practiceReady = false;
     let usableLayout = true;
@@ -70,6 +71,10 @@ export function startApp(): App {
         setLabels(value) {
           labels = value;
           scene?.setLabels(value);
+        },
+        setReducedMotion(value) {
+          reducedMotion = value;
+          scene?.setReducedMotion(value);
         },
         setAdditionalFeedback(value) {
           additionalFeedback = value;
@@ -137,6 +142,7 @@ export function startApp(): App {
         current.addCleanup(mountedScene.dispose);
         mountedScene.setShellFinish(finish);
         mountedScene.setLabels(labels);
+        mountedScene.setReducedMotion(reducedMotion);
         mountedScene.setAdditionalFeedback(additionalFeedback);
         const notation = mountNotationView(preview, notationContainer);
         current.addCleanup(notation.dispose);

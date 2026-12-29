@@ -7,8 +7,6 @@ import { mountKitMotion } from "../src/scene/kitMotion.ts";
 function setup(t) {
   const frames = new Map();
   let id = 0;
-  const preference = Object.assign(new EventTarget(), { matches: false });
-  globalThis.window = { matchMedia: () => preference };
   globalThis.requestAnimationFrame = (fn) => {
     frames.set(++id, fn);
     return id;
@@ -22,7 +20,6 @@ function setup(t) {
   t.after(() => {
     motion.dispose();
     kit.dispose();
-    delete globalThis.window;
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;
   });
@@ -33,7 +30,7 @@ function setup(t) {
     for (const callback of callbacks) callback(now);
   }
   const target = (id) => kit.hitTargets.find((entry) => entry.id === id);
-  return { motion, kit, preference, advance, target, frames, scene };
+  return { motion, kit, advance, target, frames, scene };
 }
 
 test("the struck edge dips, rebounds and settles even after overlapping strikes", (t) => {
@@ -77,7 +74,7 @@ test("both kick inputs move the beater and board together, then return to rest",
 });
 
 test("reduced motion finishes a pedal change immediately and cancels decorative motion", (t) => {
-  const { motion, target, preference, advance, frames, scene } = setup(t);
+  const { motion, target, advance, frames, scene } = setup(t);
   const hat = target("hi-hat").mesh;
   const toe = () =>
     target("hi-hat-pedal").mesh.localToWorld(new Vector3(0, 0, -0.6)).y;
@@ -88,8 +85,7 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   advance(45);
   const partial = hat.position.y;
   assert.ok(partial > 0 && toe() > down);
-  preference.matches = true;
-  preference.dispatchEvent(new Event("change"));
+  motion.setReducedMotion(true);
   assert.ok(hat.position.y > partial);
   assert.equal(Math.abs(target("ride").mesh.rotation.x), 0);
   motion.setHiHatState("closed");
@@ -98,8 +94,9 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   motion.strike(target("kick"));
   motion.correct(target("snare"));
   assert.equal(frames.size, 0);
-  preference.matches = false;
+  motion.setReducedMotion(false);
   motion.strike(target("kick"));
+  assert.equal(frames.size, 1);
   motion.dispose();
   assert.equal(frames.size, 0);
   assert.equal(scene.children.length, 0);

@@ -34,7 +34,7 @@ export function mountKitMotion(
   const { group, stick, wood, dispose } = createStick();
   scene.add(group);
   lifecycle.addCleanup(dispose);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = false;
   const motions = new Map<
     HitTarget["id"] | "stick",
     (now: number) => boolean
@@ -74,16 +74,15 @@ export function mountKitMotion(
     motions.clear();
   }
   lifecycle.addCleanup(cancel);
-  reduced.addEventListener(
-    "change",
-    () => {
-      if (!reduced.matches || !motions.size) return;
-      for (const finish of motions.values()) finish(Infinity);
-      cancel();
-      render();
-    },
-    { signal: lifecycle.signal },
-  );
+
+  function setReducedMotion(enabled: boolean) {
+    if (lifecycle.signal.aborted) return;
+    reduced = enabled;
+    if (!reduced || !motions.size) return;
+    for (const finish of motions.values()) finish(Infinity);
+    cancel();
+    render();
+  }
 
   function setHiHatState(state: HiHatState) {
     if (lifecycle.signal.aborted) return;
@@ -91,7 +90,7 @@ export function mountKitMotion(
     const end = open ? 1 : 0;
     motions.delete("hi-hat");
     kit.cymbals.get("hi-hat")?.(0, 0);
-    if (reduced.matches) {
+    if (reduced) {
       lift = end;
       kit.setHiHatState(state);
       render();
@@ -105,11 +104,7 @@ export function mountKitMotion(
   }
 
   function strike(target: HitTarget, point?: Vector3) {
-    if (
-      lifecycle.signal.aborted ||
-      reduced.matches ||
-      target.action.type !== "strike"
-    )
+    if (lifecycle.signal.aborted || reduced || target.action.type !== "strike")
       return;
     const id = target.action.pieceId;
     if (id === "kick") {
@@ -148,11 +143,7 @@ export function mountKitMotion(
   }
 
   function correct(target: HitTarget) {
-    if (
-      lifecycle.signal.aborted ||
-      reduced.matches ||
-      target.action.type !== "strike"
-    )
+    if (lifecycle.signal.aborted || reduced || target.action.type !== "strike")
       return;
     const id = target.action.pieceId;
     if (id === "kick") return;
@@ -179,5 +170,11 @@ export function mountKitMotion(
     });
   }
 
-  return { setHiHatState, strike, correct, dispose: lifecycle.dispose };
+  return {
+    setReducedMotion,
+    setHiHatState,
+    strike,
+    correct,
+    dispose: lifecycle.dispose,
+  };
 }

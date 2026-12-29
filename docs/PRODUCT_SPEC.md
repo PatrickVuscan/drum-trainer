@@ -69,7 +69,7 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 
 - Offer **Additional feedback: Auto / On / Off**, defaulting to Auto. When enabled, add a checkmark and “Correct”, or a cross and “Try again”, beside the ring. Do not reveal the answer after a wrong hit.
 - Auto follows increased-contrast or forced-color preferences; otherwise it is off. Browsers do not specifically report color blindness, so keep the manual override easy to find and honor it for the session.
-- Support keyboard operation, labelled controls and visible focus. Announce correctness to screen readers regardless of the visible feedback setting. Respect reduced-motion preferences.
+- Support keyboard operation, labelled controls and visible focus. Announce correctness to screen readers regardless of the visible feedback setting. Offer **Reduce motion: Auto / On / Off**. Auto follows the system preference. With reduced motion enabled, skip stick, pedal and cymbal animations and show hi-hat state changes immediately.
 
 ## Sound
 

@@ -6,6 +6,7 @@ export function mountPracticeOptions(
   container: HTMLElement,
   setLabels: (visible: boolean) => void,
   setAdditionalFeedback: (visible: boolean) => void,
+  setReducedMotion: (enabled: boolean) => void,
 ) {
   const lifecycle = createLifecycle();
   const { signal } = lifecycle;
@@ -23,30 +24,47 @@ export function mountPracticeOptions(
     signal,
   });
 
-  let mode = "Auto";
-  const additional = settingChoices({
-    title: "Additional feedback",
-    name: "feedback",
-    values: ["Auto", "On", "Off"],
-    initial: mode,
-    select(value) {
-      mode = value;
-      updateFeedback();
-    },
-    signal,
-  });
-  const preference = matchMedia(
-    "(prefers-contrast: more), (prefers-contrast: custom), (forced-colors: active)",
-  );
-  function updateFeedback() {
-    setAdditionalFeedback(
-      mode === "On" || (mode === "Auto" && preference.matches),
-    );
+  function preferenceChoices(
+    title: string,
+    name: string,
+    query: string,
+    apply: (enabled: boolean) => void,
+  ) {
+    const preference = matchMedia(query);
+    let mode = "Auto";
+    function update() {
+      apply(mode === "On" || (mode === "Auto" && preference.matches));
+    }
+    preference.addEventListener("change", update, { signal });
+    update();
+    return settingChoices({
+      title,
+      name,
+      values: ["Auto", "On", "Off"],
+      initial: mode,
+      select(value) {
+        mode = value;
+        update();
+      },
+      signal,
+    });
   }
-  preference.addEventListener("change", updateFeedback, { signal });
-  updateFeedback();
 
-  options.append(labels, additional);
+  options.append(
+    labels,
+    preferenceChoices(
+      "Additional feedback",
+      "feedback",
+      "(prefers-contrast: more), (prefers-contrast: custom), (forced-colors: active)",
+      setAdditionalFeedback,
+    ),
+    preferenceChoices(
+      "Reduce motion",
+      "reduce-motion",
+      "(prefers-reduced-motion: reduce)",
+      setReducedMotion,
+    ),
+  );
   container.append(options);
   lifecycle.addCleanup(() => options.remove());
   return lifecycle;

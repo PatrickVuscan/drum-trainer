@@ -93,7 +93,7 @@ See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/We
 - Use dedicated hit targets for pieces/pedals, excluding decoration. Keep them easy to select without stealing neighboring pieces' clicks.
 - Keep notation overlays from intercepting input. Use labelled DOM controls, keyboard equivalents, visible focus and a polite status region for correctness.
 - Implement the product's Auto/On/Off feedback setting. Auto follows [`prefers-contrast`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast) (`more` or `custom`) or [`forced-colors`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors). Follow preference changes unless manually overridden. Draw text/symbol feedback in the DOM; forced colors does not recolor WebGL content.
-- Respect reduced motion for decorative animation.
+- Reduce motion defaults to Auto and follows `prefers-reduced-motion` live. Settings resolves both accessibility preferences and startup reapplies them after scene recovery.
 
 ## First page load and recovery
 

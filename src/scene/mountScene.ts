@@ -171,6 +171,7 @@ export function mountScene(
         kit.setShellFinish(finish);
         render();
       },
+      setReducedMotion: motion.setReducedMotion,
       strike: motion.strike,
       setHiHatState(state: HiHatState) {
         if (lifecycle.signal.aborted) return;

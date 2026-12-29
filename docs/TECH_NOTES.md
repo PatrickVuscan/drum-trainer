@@ -37,6 +37,31 @@ Use supported Node LTS and current, patched packages when building. Package file
 
 Use `createLogger("area/file.ts")` from `lib/logger.ts` for module-prefixed console output. Its bound console methods preserve native caller file/line links in DevTools; pass caught errors as separate arguments to retain their original stacks and causes. These locations follow the browser's source maps, rather than a hardcoded line prefix. Ignore expected cancellation after owner disposal.
 
+## Kit and camera
+
+- `scene/kit/createKit.ts` composes reusable drums, cymbals, stands and pedals from `layout.ts`. Coordinates are approximately metres: +Y up, -Z ahead of the drummer, +X right. The hi-hat starts closed; `mountScene().setHiHatState()` updates its upper cymbal and target, then renders on demand.
+- `createHiHat.ts` anchors the angled pedal to the stand post as one assembly, with shared base rails and a toe linkage. The rack toms sit above the bass drum on a shared holder, with tilted heads and clearance between shells/hardware.
+- Drum/cymbal tilt and inward roll live in `layout.ts`. Telescoping stand tubes use the rim finish; an owned, procedural Three.js room environment supplies metal reflections without a backdrop image.
+- Pedal toes rise toward the kit (-Z), with heels nearest the drummer (+Z). Cymbal grooves use a generated texture owned and disposed by the part factory; they need no image assets or DOM canvas.
+- `mountScene()` exposes `ready` after the first sized render, plus `canvas`, `camera` and a dedicated `hitTargets` registry for T07. Targets use invisible materials on visible meshes so they remain raycastable; pass only these meshes to picking. Kick and its pedal share a strike action; the hi-hat pedal only toggles state.
+- The fixed elevated throne view looks ahead and down. Resize changes camera distance, preserving direction and fitting each mesh with a margin. Match the future studio backdrop to this perspective; wide layouts reveal more floor at the sides. The neutral floor receives shadows and currently extends beyond the view. Keep backdrop floor alignment coherent as camera distance changes.
+- The kit preview fills the first viewport, keeping the header and footer clear. Temporary notation/audio inspection remains below it until practice composition; reserve room for the notation overlay when integrating practice.
+
+### Coordinates and rotation
+
+- Use Three.js's right-handed world coordinates: +X to the drummer's right, +Y up, +Z toward the throne; -Z goes ahead into the room. Camera movement does not redefine these axes. With +X drawn right and +Y up, +Z points out of the screen toward the viewer.
+- The three-finger mnemonic is right thumb = +X, index = +Y, middle = +Z, all perpendicular. The point where they meet represents the origin; a point along the middle finger could be `(0, 0, 5)`.
+- Positive rotation follows curled right fingers with the thumb along the positive axis. The preferred mnemonic is a normal right-handed screw: positive rotation advances it along the thumb. It appears clockwise from the head looking toward the tip, counterclockwise from the tip looking back. Always specify the viewpoint; avoid saying positive rotation is simply clockwise.
+- When teaching rotations, connect an explicit viewpoint to a right-hand gesture. Useful example: viewed from +Z toward the origin, rotating +Y toward +X is clockwise, or −π/2 around Z.
+- A camera's local viewing direction is -Z. At `(0, 0, 5)` with its default orientation, it looks toward the origin; a new camera starts at the origin. After `lookAt()`, its local -Z points toward the chosen target, which need not be world -Z.
+- `PlaneGeometry` starts in XY, front normal +Z. Rotating by `-Math.PI / 2` around X turns that normal to +Y for the floor; a positive quarter turn would point it down. Materials draw front faces by default. `DoubleSide` draws both sides without changing the geometry's orientation.
+
+### Camera fitting
+
+- `framing.ts` transforms each mesh-box corner from local space to world space, subtracts the kit focus, then applies the inverse camera orientation. These temporary measurements use camera-aligned axes with the focus as origin; they do not move the kit or reset the camera.
+- Fit distance accounts for each corner's depth and the horizontal/vertical FOV limits, with a margin. Measuring individual mesh boxes avoids fitting empty corners of the whole kit's enclosing box.
+- Resize explicitly matches camera aspect to the canvas and updates the projection matrix. With fixed vertical FOV, a narrower viewport sees less horizontally; moving the camera back keeps the kit visible. A mismatched camera/viewport aspect stretches the image.
+
 ## Notation
 
 - `domain/practiceNotes.ts` is the canonical practice note/piece/state/key mapping. Pedals are input targets, not additional practice notes; both kick targets resolve to `kick`.

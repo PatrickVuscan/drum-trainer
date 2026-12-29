@@ -1,0 +1,107 @@
+import {
+  CylinderGeometry,
+  DataTexture,
+  DoubleSide,
+  ExtrudeGeometry,
+  Group,
+  LatheGeometry,
+  LinearFilter,
+  RGBAFormat,
+  Shape,
+  Vector2,
+} from "three";
+import type { HiHatState } from "../../domain/practiceNotes.ts";
+import { KIT_COLORS } from "./colors.ts";
+import { createPart } from "./part.ts";
+
+export function createCymbal(radius: number, hiHat = false) {
+  const part = createPart();
+  const material = part.material(KIT_COLORS.cymbal, 0.7, 0.4);
+  material.side = DoubleSide;
+
+  // Lathe UVs run from the bell to the edge. A tiny generated strip creates
+  // concentric lathed grooves without adding a separate mesh for each ring.
+  const pixels = new Uint8Array(512 * 4);
+  for (let row = 0; row < 512; row++) {
+    const groove = Math.pow(
+      0.5 + 0.5 * Math.cos((row / 511) * Math.PI * 48),
+      6,
+    );
+    const shade = Math.round(255 - groove * 32);
+    pixels.set([shade, shade, shade, 255], row * 4);
+  }
+  const grooves = part.own(new DataTexture(pixels, 1, 512, RGBAFormat));
+  grooves.magFilter = LinearFilter;
+  grooves.minFilter = LinearFilter;
+  grooves.needsUpdate = true;
+  material.map = grooves;
+  material.bumpMap = grooves;
+  material.bumpScale = 0.009;
+
+  const profile: Vector2[] = [];
+  for (let step = 0; step <= 40; step++) {
+    const t = step / 40;
+    const r = 0.028 + t * (radius - 0.028);
+    const bell = 0.105 * Math.exp(-Math.pow(r / (radius * 0.2), 3));
+    const bow = 0.045 * (1 - t) ** 2;
+    profile.push(new Vector2(r, bell + bow));
+  }
+  const discGeometry = part.own(new LatheGeometry(profile, 64));
+  const top = new Group();
+  part.group.add(top);
+  top.add(part.mesh(discGeometry, material));
+
+  const felt = part.material(KIT_COLORS.darkHardware);
+  const metal = part.material(KIT_COLORS.hardware, 0.7, 0.3);
+  const washer = part.mesh(new CylinderGeometry(0.065, 0.065, 0.035, 24), felt);
+  washer.position.y = 0.162;
+  top.add(washer);
+  const stem = part.mesh(new CylinderGeometry(0.018, 0.018, 0.105, 12), metal);
+  stem.position.y = 0.2;
+  top.add(stem);
+  const hub = part.mesh(new CylinderGeometry(0.037, 0.037, 0.04, 16), metal);
+  hub.position.y = 0.21;
+  top.add(hub);
+
+  const wingShape = new Shape();
+  wingShape.moveTo(0.015, 0);
+  wingShape.lineTo(0.055, 0.065);
+  wingShape.bezierCurveTo(0.085, 0.105, 0.135, 0.07, 0.1, 0.035);
+  wingShape.lineTo(0.03, -0.012);
+  wingShape.closePath();
+  const wingGeometry = part.own(
+    new ExtrudeGeometry(wingShape, {
+      depth: 0.025,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.008,
+      bevelThickness: 0.008,
+      curveSegments: 8,
+    }),
+  );
+  wingGeometry.translate(0, 0, -0.0125);
+  for (const direction of [-1, 1]) {
+    const wing = part.mesh(wingGeometry, metal);
+    wing.position.y = 0.21;
+    wing.rotation.y = direction === 1 ? 0 : Math.PI;
+    top.add(wing);
+  }
+
+  if (hiHat) {
+    const lower = part.mesh(discGeometry, material);
+    lower.rotation.x = Math.PI;
+    lower.position.y = -0.025;
+  }
+
+  const hitTarget = part.target(
+    new CylinderGeometry(radius * 0.97, radius * 0.97, 0.06, 48),
+  );
+  function setHiHatState(state: HiHatState) {
+    const lift = hiHat && state === "open" ? 0.18 : 0;
+    top.position.y = lift;
+    hitTarget.position.y = 0.07 + lift;
+  }
+  setHiHatState("closed");
+  return { ...part, hitTarget, setHiHatState };
+}

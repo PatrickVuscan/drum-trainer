@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Mesh, PerspectiveCamera, Vector3 } from "three";
+import { PRACTICE_NOTES } from "../src/domain/practiceNotes.ts";
+import { frameKit } from "../src/scene/framing.ts";
+import { createKit } from "../src/scene/kit/createKit.ts";
+
+// Contract for the next input module: decoration never enters this registry.
+test("every answer has a dedicated target; pedals share kick or change hi-hat state", () => {
+  const kit = createKit();
+  try {
+    const strikes = kit.hitTargets.filter(
+      ({ action }) => action.type === "strike",
+    );
+    assert.deepEqual(
+      new Set(strikes.map(({ action }) => action.pieceId)),
+      new Set(PRACTICE_NOTES.map(({ piece }) => piece)),
+    );
+    assert.equal(kit.hitTargets.length, 12);
+    assert.equal(new Set(kit.hitTargets.map(({ mesh }) => mesh)).size, 12);
+    assert.deepEqual(
+      kit.hitTargets.find(({ id }) => id === "kick-pedal").action,
+      {
+        type: "strike",
+        pieceId: "kick",
+      },
+    );
+    assert.deepEqual(
+      kit.hitTargets.find(({ id }) => id === "hi-hat-pedal").action,
+      {
+        type: "toggle-hi-hat",
+      },
+    );
+    for (const { mesh } of kit.hitTargets) {
+      assert.equal(mesh.material.visible, false);
+      assert.equal(mesh.visible, true);
+      assert.ok(mesh.parent);
+    }
+  } finally {
+    kit.dispose();
+  }
+});
+
+test("opening and resetting hi-hat moves its target with the top cymbal, without moving other pieces", () => {
+  const kit = createKit();
+  try {
+    const target = kit.hitTargets.find(({ id }) => id === "hi-hat").mesh;
+    const before = target.position.y;
+    const otherTargets = kit.hitTargets.filter(({ mesh }) => mesh !== target);
+    const positions = otherTargets.map(({ mesh }) => mesh.position.clone());
+    kit.setHiHatState("open");
+    assert.ok(target.position.y > before + 0.1);
+    const open = target.position.y;
+    kit.setHiHatState("open");
+    assert.equal(target.position.y, open);
+    otherTargets.forEach(({ mesh }, i) =>
+      assert.deepEqual(mesh.position, positions[i]),
+    );
+    kit.setHiHatState("closed");
+    assert.equal(target.position.y, before);
+  } finally {
+    kit.dispose();
+  }
+});
+
+test("fixed throne framing keeps every mesh and both pedals inside landscape and narrower views", () => {
+  const kit = createKit();
+  try {
+    const camera = new PerspectiveCamera(45, 1, 0.1, 100);
+    for (const state of ["closed", "open"]) {
+      kit.setHiHatState(state);
+      for (const aspect of [2.8, 16 / 9, 4 / 3, 1, 0.8]) {
+        frameKit(camera, kit.group, aspect);
+        assert.ok(Math.abs(camera.position.x) < 0.3);
+        kit.group.traverse((object) => {
+          if (!(object instanceof Mesh)) return;
+          const box = object.geometry.boundingBox;
+          for (const x of [box.min.x, box.max.x]) {
+            for (const y of [box.min.y, box.max.y]) {
+              for (const z of [box.min.z, box.max.z]) {
+                const point = new Vector3(x, y, z)
+                  .applyMatrix4(object.matrixWorld)
+                  .project(camera);
+                assert.ok(Math.abs(point.x) <= 0.901, "horizontal clipping");
+                assert.ok(Math.abs(point.y) <= 0.901, "vertical clipping");
+                assert.ok(Math.abs(point.z) < 1, "depth clipping");
+              }
+            }
+          }
+        });
+      }
+    }
+  } finally {
+    kit.dispose();
+  }
+});
+
+test("kit disposal releases each shared resource once and ignores later state updates", () => {
+  const kit = createKit();
+  const resources = new Set();
+  kit.group.traverse((object) => {
+    if (object instanceof Mesh) {
+      resources.add(object.geometry);
+      resources.add(object.material);
+      for (const texture of [object.material.map, object.material.bumpMap]) {
+        if (texture) resources.add(texture);
+      }
+    }
+  });
+  const counts = new Map([...resources].map((resource) => [resource, 0]));
+  for (const resource of resources) {
+    resource.addEventListener("dispose", () =>
+      counts.set(resource, counts.get(resource) + 1),
+    );
+  }
+  const target = kit.hitTargets.find(({ id }) => id === "hi-hat").mesh;
+  const before = target.position.clone();
+  kit.dispose();
+  kit.dispose();
+  kit.setHiHatState("open");
+  assert.deepEqual(target.position, before);
+  for (const count of counts.values()) assert.equal(count, 1);
+});

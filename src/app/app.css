@@ -1,25 +1,13 @@
 .app {
-  min-height: 100dvh;
+  height: 100dvh;
+  min-height: 20rem;
   display: grid;
-}
-
-.app > * {
-  grid-area: 1 / 1;
-}
-
-.app-header,
-.app-note {
-  z-index: 1;
-  margin: var(--space-medium);
-  pointer-events: none;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #454947;
 }
 
 .app-header {
-  align-self: start;
-}
-
-.app-note {
-  align-self: end;
+  padding: var(--space-small) var(--space-medium) 0;
 }
 
 .app-header p,
@@ -27,24 +15,29 @@
   color: var(--color-text-muted);
 }
 
-.practice-area {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: var(--overlay-clearance) var(--space-medium);
-  background: var(--color-surface);
+.app-note {
+  padding: 0 var(--space-medium) var(--space-small);
+  font-size: var(--font-size-small);
 }
 
-.practice-placeholder {
-  width: 100%;
+.app-prototypes {
   max-width: var(--content-max-width);
+  margin: auto;
+  padding: var(--space-medium);
   text-align: center;
 }
 
-.practice-placeholder p {
-  margin-top: var(--space-small);
-}
+@media (max-height: 32rem) and (orientation: landscape) {
+  .app-header h1 {
+    font-size: var(--font-size-subheading);
+  }
 
-.app-note {
-  font-size: var(--font-size-small);
+  .app-header > p:first-of-type {
+    display: none;
+  }
+
+  .app-header,
+  .app-note {
+    font-size: var(--font-size-small);
+  }
 }

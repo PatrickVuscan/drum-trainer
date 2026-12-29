@@ -40,9 +40,11 @@ export function startApp(): App {
       return lifecycle;
     }
 
+    let kitReady: Promise<void>;
     try {
       const scene = mountScene(sceneContainer);
       lifecycle.addCleanup(scene.dispose);
+      kitReady = scene.ready;
     } catch (error) {
       logger.error("Scene initialization failed.", error);
       showLoadingStatus(
@@ -53,7 +55,7 @@ export function startApp(): App {
       return lifecycle;
     }
 
-    startNotationPreview(notationContainer, status, lifecycle);
+    startNotationPreview(notationContainer, status, lifecycle, kitReady);
     return lifecycle;
   } catch (error) {
     try {
@@ -72,17 +74,18 @@ function startNotationPreview(
   notationContainer: HTMLElement,
   status: HTMLElement,
   lifecycle: ReturnType<typeof createLifecycle>,
+  kitReady: Promise<void>,
 ): void {
   const notation = mountNotationPrototype(notationContainer);
   lifecycle.addCleanup(() => notation.dispose());
-  showLoadingStatus(status, "loading", "Loading notation font…");
-  void notation.ready.then(
+  showLoadingStatus(status, "loading", "Loading kit and notation…");
+  void Promise.all([kitReady, notation.ready]).then(
     () => {
       if (lifecycle.signal.aborted) return;
       showLoadingStatus(
         status,
         "ready",
-        "Scene and notation ready. The snare is the first piece of the kit.",
+        "Kit and notation ready. Pointer interaction comes next.",
       );
     },
     () => {
@@ -90,7 +93,7 @@ function startNotationPreview(
       showLoadingStatus(
         status,
         "error",
-        "Notation could not load. Check your connection, then reload to retry.",
+        "The kit or notation could not load. Check your connection and WebGL support, then reload to retry.",
       );
     },
   );

@@ -1,7 +1,6 @@
 .scene-preview {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  margin: var(--space-medium) auto;
+  min-height: 0;
 }
 
 .scene-canvas {

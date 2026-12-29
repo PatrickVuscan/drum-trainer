@@ -1,3 +1,4 @@
+import type { Vector3 } from "three";
 import { createPractice } from "../practice/createPractice.ts";
 import type { HiHatState, PracticeNote } from "../domain/practiceNotes.ts";
 import type { HitTarget } from "../scene/kit/createKit.ts";
@@ -175,7 +176,7 @@ export function startApp(): App {
         );
         current.addCleanup(practice.dispose);
 
-        function activateTarget(target: HitTarget) {
+        function activateTarget(target: HitTarget, point?: Vector3) {
           if (current.signal.aborted || !practiceReady || !usableLayout) return;
           const { action } = target;
           if (action.type === "toggle-hi-hat") practice.toggleHiHat();
@@ -184,6 +185,7 @@ export function startApp(): App {
             audio.strike(
               pieceId === "hi-hat" ? `hi-hat-${displayedHiHat}` : pieceId,
             );
+            mountedScene.strike(target, point);
             practice.strike(pieceId, target);
           }
         }

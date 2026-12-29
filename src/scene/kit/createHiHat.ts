@@ -41,7 +41,11 @@ export function createHiHat(
       cymbalTarget: cymbal.hitTarget,
       extraTargets: cymbal.extraTargets,
       pedalTarget: pedal.hitTarget,
-      setHiHatState: cymbal.setHiHatState,
+      setTilt: cymbal.setTilt,
+      setLift(this: void, amount: number) {
+        pedal.setPress(1 - amount);
+        cymbal.setLift(amount);
+      },
       dispose: lifecycle.dispose,
     };
   } catch (error) {

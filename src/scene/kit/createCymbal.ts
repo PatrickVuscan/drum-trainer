@@ -12,7 +12,7 @@ import {
   Shape,
   Vector2,
 } from "three";
-import type { HiHatState } from "../../domain/practiceNotes.ts";
+
 import { KIT_COLORS } from "./colors.ts";
 import { createPart } from "./part.ts";
 
@@ -60,7 +60,7 @@ export function createCymbal(radius: number, hiHat = false) {
   discGeometry.computeTangents();
   const top = new Group();
   part.group.add(top);
-  top.add(part.mesh(discGeometry, material));
+  const disc = part.mesh(discGeometry, material);
 
   const felt = part.material(KIT_COLORS.darkHardware);
   const metal = part.material(KIT_COLORS.hardware, 0.7, 0.3);
@@ -123,9 +123,17 @@ export function createCymbal(radius: number, hiHat = false) {
     extraTargets.push(lowerTarget);
   }
 
-  function setHiHatState(state: HiHatState) {
-    top.position.y = state === "open" ? lift : 0;
-    hitTarget.position.y = top.position.y;
+  // Rock about the felt under the bell while the rod stays upright.
+  function setTilt(x: number, z: number) {
+    disc.rotation.set(x, 0, z);
+    disc.position.set(0, -0.145, 0).applyQuaternion(disc.quaternion);
+    disc.position.y += 0.145 + top.position.y;
+    hitTarget.position.copy(disc.position);
+    hitTarget.quaternion.copy(disc.quaternion);
   }
-  return { ...part, hitTarget, extraTargets, setHiHatState };
+  function setLift(amount: number) {
+    top.position.y = amount * lift;
+    setTilt(disc.rotation.x, disc.rotation.z);
+  }
+  return { ...part, hitTarget, extraTargets, setLift, setTilt };
 }

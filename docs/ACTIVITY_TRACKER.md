@@ -61,7 +61,7 @@ Prefer small explicit APIs and data passed between modules. Practice logic emits
 | T12 | Studio backdrop and scene polish                  | DIRECT     | Done   |
 | T13 | Browser/device validation and notation review     | DIRECT     | Done   |
 | T14 | Static deployment and deployed checks             | DIRECT     | Done   |
-| T15 | Optional drumstick/pedal animation                | DIRECT     | Todo   |
+| T15 | Optional drumstick/pedal animation                | DIRECT     | Done   |
 | T16 | Optional React Three Fiber migration              | DIRECT     | Todo   |
 
 ### T01 — Runnable application shell
@@ -208,3 +208,4 @@ Keep one short summary per task, updating it for follow-ups. Describe what chang
   - **Release review:** Patrick confirmed portrait and landscape iPhone touch, first-tap sound, and listening checks for all samples and hi-hat transitions. Firefox and spoken screen-reader feedback remain unverified and were accepted as release limitations.
 - **T14:** deployed [drum.patrickvuscan.com](https://drum.patrickvuscan.com/). Pushes to `main` deploy automatically. The static build sets security and cache headers. Bot protection challenges flagged traffic, and analytics records page views on deployed builds.
 - **Standalone bundle review (done):** split Three.js and VexFlow for cache reuse across app changes. Both remain required at startup. Accept the size advisory while each library exceeds the limit on its own.
+- **T15:** added a floating stick that rebounds and fades over most of the correct-answer interval on non-kick strikes. Both kick inputs drive the pedal and beater, and the hi-hat pedal follows opening, closing and reset. Cymbals rock toward the impact and settle, with less travel on the ride and closed hi-hat. Reduced motion keeps state changes immediate. Vercel Analytics loads separately in production so blockers cannot stall startup.

@@ -90,7 +90,9 @@ export function createKit() {
       support.group.position.set(x, 0, -0.17);
     }
 
-    let updateHiHat: (state: HiHatState) => void = () => {};
+    const cymbals = new Map<PieceId, (x: number, z: number) => void>();
+    let setHiHatLift: (amount: number) => void = () => {};
+    let setKickPress: (amount: number) => void = () => {};
     for (const placement of CYMBAL_LAYOUT) {
       if (placement.id === "hi-hat") {
         const hiHat = add(
@@ -120,10 +122,12 @@ export function createKit() {
             action: { type: "toggle-hi-hat" },
           },
         );
-        updateHiHat = hiHat.setHiHatState;
+        setHiHatLift = hiHat.setLift;
+        cymbals.set(placement.id, hiHat.setTilt);
         continue;
       }
       const cymbal = add(createCymbal(placement.radius));
+      cymbals.set(placement.id, cymbal.setTilt);
       cymbal.group.name = placement.id;
       cymbal.group.position.fromArray(placement.position);
       cymbal.group.rotation.set(placement.tilt, 0, placement.roll);
@@ -138,6 +142,7 @@ export function createKit() {
 
     for (const placement of PEDAL_LAYOUT) {
       const pedal = add(createPedal(true));
+      setKickPress = pedal.setPress;
       pedal.group.name = placement.id;
       pedal.group.position.fromArray(placement.position);
       pedal.group.rotation.y = placement.yaw;
@@ -155,8 +160,11 @@ export function createKit() {
         if (lifecycle.signal.aborted) return;
         for (const shell of shells) shell.setValues(SHELL_FINISHES[finish]);
       },
+      cymbals,
+      setKickPress,
+      setHiHatLift,
       setHiHatState(state: HiHatState) {
-        if (!lifecycle.signal.aborted) updateHiHat(state);
+        if (!lifecycle.signal.aborted) setHiHatLift(state === "open" ? 1 : 0);
       },
       dispose: lifecycle.dispose,
     };

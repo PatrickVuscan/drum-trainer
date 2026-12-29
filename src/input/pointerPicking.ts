@@ -1,4 +1,10 @@
-import { Raycaster, Vector2, type Camera, type Object3D } from "three";
+import {
+  Raycaster,
+  Vector2,
+  type Camera,
+  type Object3D,
+  type Vector3,
+} from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
 import type { HitTarget } from "../scene/kit/createKit.ts";
 
@@ -6,7 +12,7 @@ export function mountPointerPicking(
   canvas: HTMLCanvasElement,
   camera: Camera,
   targets: readonly HitTarget[],
-  onTarget: (target: HitTarget) => void,
+  onTarget: (target: HitTarget, point: Vector3) => void,
 ) {
   const lifecycle = createLifecycle();
   const raycaster = new Raycaster();
@@ -35,7 +41,7 @@ export function mountPointerPicking(
       if (!hit) return;
 
       const target = byMesh.get(hit.object);
-      if (target) onTarget(target);
+      if (target) onTarget(target, hit.point);
     },
     { signal: lifecycle.signal },
   );

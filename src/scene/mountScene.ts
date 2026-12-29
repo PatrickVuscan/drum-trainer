@@ -1,4 +1,5 @@
 import "./scene.css";
+import { mountKitMotion } from "./kitMotion.ts";
 import { mountStudio } from "./studio.ts";
 import {
   NeutralToneMapping,
@@ -120,6 +121,12 @@ export function mountScene(
       }).dispose,
     );
 
+    const motion = mountKitMotion(scene, kit, () => {
+      renderer.shadowMap.needsUpdate = true;
+      render();
+    });
+    lifecycle.addCleanup(motion.dispose);
+
     // ResizeObserver also delivers the initial size before paint.
     const firstRender = Promise.withResolvers<void>();
     lifecycle.addCleanup(() => firstRender.resolve());
@@ -164,12 +171,11 @@ export function mountScene(
         kit.setShellFinish(finish);
         render();
       },
+      strike: motion.strike,
       setHiHatState(state: HiHatState) {
         if (lifecycle.signal.aborted) return;
-        kit.setHiHatState(state);
+        motion.setHiHatState(state);
         controls.setHiHatState(state);
-        renderer.shadowMap.needsUpdate = true;
-        render();
       },
       setFeedback(next: PracticeFeedback<HitTarget> | null) {
         if (lifecycle.signal.aborted || feedback === next) return;
@@ -179,6 +185,7 @@ export function mountScene(
         if (feedback) {
           ring.dataset.result = feedback.result;
           const correct = feedback.result === "correct";
+          if (correct) motion.correct(feedback.target);
           const text = correct ? "Correct" : "Try again";
           message.textContent = `${correct ? "✓" : "✕"} ${text}`;
           announcement.replaceChildren(document.createTextNode(text));

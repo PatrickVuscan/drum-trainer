@@ -7,6 +7,8 @@ import {
   type PracticeNote,
 } from "../domain/practiceNotes.ts";
 
+export const FEEDBACK_DURATION_MS = 1000;
+
 export type PracticeFeedback<Target> = {
   result: "correct" | "wrong";
   target: Target;
@@ -62,8 +64,11 @@ export function createPractice<Target>(
       };
       clearTimeout(timer);
       feedback = nextFeedback;
-      feedbackDeadline = Date.now() + 1000;
-      timer = setTimeout(() => finishFeedback(nextFeedback), 1000);
+      feedbackDeadline = Date.now() + FEEDBACK_DURATION_MS;
+      timer = setTimeout(
+        () => finishFeedback(nextFeedback),
+        FEEDBACK_DURATION_MS,
+      );
       publish();
     },
     reconcileFeedback() {

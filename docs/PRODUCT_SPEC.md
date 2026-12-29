@@ -51,23 +51,23 @@ Use [Drumeo's beginner drum key](https://www.drumeo.com/beat/how-to-read-drum-mu
 
 1. Show a random practice note, never the same one twice in a row.
 2. The user strikes a piece and, when sound is enabled and ready, hears it, right or wrong.
-3. Correct: a green ring for about 1 second, then the next note. Clicks in that second still make sound when enabled but are not scored.
-4. Wrong: a red ring for about 1 second. The same note stays, and the user can retry immediately.
+3. Correct: a green highlight for about 1 second, then the next note. Clicks in that second still make sound when enabled but are not scored.
+4. Wrong: a red highlight for about 1 second. The same note stays, and the user can retry immediately.
 5. Clicks on empty space do nothing.
 
 Feedback overlap rules:
 
-- Wrong hits replace the previous ring and restart its lifetime; retries remain immediate.
+- Wrong hits replace the previous highlight and restart its lifetime; retries remain immediate.
 - A correct answer replaces any wrong feedback and schedules exactly one next practice note.
 - Hits during correct feedback do not change it or restart its timer. Sound and the hi-hat pedal remain active.
 - Old timers must not clear newer feedback or advance a newer practice note.
 - The next practice note clears feedback, closes the hi-hat and resumes scoring.
 
-Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-second duration as needed. Additional symbols and text follow the accessibility setting below.
+Highlight only the struck drumhead, upper cymbal or kick footboard. Use soft colors, strongest at the edge and clear at the center. Hold briefly, then fade out within the feedback interval. Leave rims, shells and hardware unchanged. Tune the 1-second duration as needed. Additional symbols and text follow the accessibility setting below.
 
 ## Accessibility
 
-- Offer **Additional feedback: Auto / On / Off**, defaulting to Auto. When enabled, add a checkmark and “Correct”, or a cross and “Try again”, beside the ring. Do not reveal the answer after a wrong hit.
+- Offer **Additional feedback: Auto / On / Off**, defaulting to Auto. When enabled, add a checkmark and “Correct”, or a cross and “Try again”, beside the struck target. Do not reveal the answer after a wrong hit.
 - Auto follows increased-contrast or forced-color preferences; otherwise it is off. Browsers do not specifically report color blindness, so keep the manual override easy to find and honor it for the session.
 - Support keyboard operation, labelled controls and visible focus. Announce correctness to screen readers regardless of the visible feedback setting. Offer **Reduce motion: Auto / On / Off**. Auto follows the system preference. With reduced motion enabled, skip stick, pedal and cymbal animations and show hi-hat state changes immediately.
 

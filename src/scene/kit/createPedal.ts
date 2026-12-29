@@ -1,3 +1,4 @@
+import { addHighlight } from "./highlight.ts";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -49,7 +50,9 @@ export function createPedal(kick: boolean) {
   footboard.position.set(0, 0.115, 0.28);
 
   part.group.add(footboard);
-  footboard.add(part.mesh(geometry, metal));
+  const board = part.mesh(geometry, metal);
+  footboard.add(board);
+  const setHighlight = kick ? addHighlight(part, board, "pedal") : undefined;
   const gripGeometry = part.own(new BoxGeometry(0.18, 0.012, 0.022));
   for (let i = 0; i < 6; i++) {
     const grip = part.mesh(gripGeometry, dark);
@@ -179,5 +182,5 @@ export function createPedal(kick: boolean) {
     linkage.quaternion.setFromUnitVectors(up, direction.normalize());
   }
   setPress(kick ? 0 : 1);
-  return { ...part, hitTarget, standAnchor, setPress };
+  return { ...part, hitTarget, setHighlight, standAnchor, setPress };
 }

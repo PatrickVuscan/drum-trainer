@@ -1,3 +1,4 @@
+import { addHighlight } from "./highlight.ts";
 import {
   CylinderGeometry,
   DataTexture,
@@ -62,6 +63,7 @@ export function createCymbal(radius: number, hiHat = false) {
   part.group.add(top);
   const disc = part.mesh(discGeometry, material);
 
+  const setHighlight = addHighlight(part, disc, radius);
   const felt = part.material(KIT_COLORS.darkHardware);
   const metal = part.material(KIT_COLORS.hardware, 0.7, 0.3);
   const washer = part.mesh(new CylinderGeometry(0.065, 0.065, 0.035, 24), felt);
@@ -135,5 +137,5 @@ export function createCymbal(radius: number, hiHat = false) {
     top.position.y = amount * lift;
     setTilt(disc.rotation.x, disc.rotation.z);
   }
-  return { ...part, hitTarget, extraTargets, setLift, setTilt };
+  return { ...part, hitTarget, setHighlight, extraTargets, setLift, setTilt };
 }

@@ -1,3 +1,4 @@
+import type { addHighlight } from "./highlight.ts";
 import { Group, Vector3 } from "three";
 import { SHELL_FINISHES, type ShellFinish } from "./colors.ts";
 import type { Mesh, MeshStandardMaterial } from "three";
@@ -20,6 +21,7 @@ type TargetAction =
 export type HitTarget = {
   id: PieceId | "kick-pedal" | "hi-hat-pedal";
   mesh: Mesh;
+  setHighlight?: ReturnType<typeof addHighlight> | undefined;
   extraMeshes?: readonly Mesh[];
   action: TargetAction;
 };
@@ -66,6 +68,7 @@ export function createKit() {
       hitTargets.push({
         id: placement.id,
         mesh: drum.hitTarget,
+        setHighlight: drum.setHighlight,
         action: { type: "strike", pieceId: placement.id },
       });
     }
@@ -82,6 +85,7 @@ export function createKit() {
     hitTargets.push({
       id: "kick",
       mesh: kick.hitTarget,
+      setHighlight: kick.setHighlight,
       action: { type: "strike", pieceId: "kick" },
     });
     // The kick's head faces the drummer; two low supports anchor the shell.
@@ -113,6 +117,7 @@ export function createKit() {
           {
             id: "hi-hat",
             mesh: hiHat.cymbalTarget,
+            setHighlight: hiHat.setHighlight,
             extraMeshes: hiHat.extraTargets,
             action: { type: "strike", pieceId: "hi-hat" },
           },
@@ -136,6 +141,7 @@ export function createKit() {
       hitTargets.push({
         id: placement.id,
         mesh: cymbal.hitTarget,
+        setHighlight: cymbal.setHighlight,
         action: { type: "strike", pieceId: placement.id },
       });
     }
@@ -149,6 +155,7 @@ export function createKit() {
       hitTargets.push({
         id: placement.id,
         mesh: pedal.hitTarget,
+        setHighlight: pedal.setHighlight,
         action: { type: "strike", pieceId: "kick" },
       });
     }

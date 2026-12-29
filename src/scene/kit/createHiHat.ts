@@ -38,6 +38,7 @@ export function createHiHat(
 
     return {
       group,
+      setHighlight: cymbal.setHighlight,
       cymbalTarget: cymbal.hitTarget,
       extraTargets: cymbal.extraTargets,
       pedalTarget: pedal.hitTarget,

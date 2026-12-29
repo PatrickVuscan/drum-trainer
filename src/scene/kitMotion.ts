@@ -1,4 +1,8 @@
 import { LatheGeometry, MathUtils, Vector2, Vector3, type Scene } from "three";
+import {
+  FEEDBACK_DURATION_MS,
+  type PracticeFeedback,
+} from "../practice/createPractice.ts";
 import { createLifecycle } from "../app/lifecycle.ts";
 import type { HiHatState } from "../domain/practiceNotes.ts";
 import type { createKit, HitTarget } from "./kit/createKit.ts";
@@ -28,7 +32,7 @@ function createStick() {
 export function mountKitMotion(
   scene: Scene,
   kit: ReturnType<typeof createKit>,
-  render: () => void,
+  render: (shadowsChanged: boolean) => void,
 ) {
   const lifecycle = createLifecycle();
   const { group, stick, wood, dispose } = createStick();
@@ -36,7 +40,7 @@ export function mountKitMotion(
   lifecycle.addCleanup(dispose);
   let reduced = false;
   const motions = new Map<
-    HitTarget["id"] | "stick",
+    HitTarget["id"] | "stick" | "highlight",
     (now: number) => boolean
   >();
   let frame: number | undefined;
@@ -47,15 +51,17 @@ export function mountKitMotion(
   function tick(now: number) {
     frame = undefined;
     if (lifecycle.signal.aborted) return;
+    let shadowsChanged = false;
     for (const [id, update] of motions) {
+      if (id !== "highlight") shadowsChanged = true;
       if (!update(now)) motions.delete(id);
     }
-    render();
+    render(shadowsChanged);
     if (motions.size) frame = requestAnimationFrame(tick);
   }
 
   function play(
-    id: HitTarget["id"] | "stick",
+    id: HitTarget["id"] | "stick" | "highlight",
     duration: number,
     pose: (progress: number) => void,
   ) {
@@ -79,9 +85,13 @@ export function mountKitMotion(
     if (lifecycle.signal.aborted) return;
     reduced = enabled;
     if (!reduced || !motions.size) return;
-    for (const finish of motions.values()) finish(Infinity);
-    cancel();
-    render();
+    for (const [id, finish] of motions) {
+      if (id === "highlight") continue;
+      finish(Infinity);
+      motions.delete(id);
+    }
+    if (!motions.size) cancel();
+    render(true);
   }
 
   function setHiHatState(state: HiHatState) {
@@ -93,7 +103,7 @@ export function mountKitMotion(
     if (reduced) {
       lift = end;
       kit.setHiHatState(state);
-      render();
+      render(true);
       return;
     }
     const start = lift;
@@ -142,6 +152,20 @@ export function mountKitMotion(
     });
   }
 
+  let highlighted: HitTarget | undefined;
+  function setHighlight(feedback: PracticeFeedback<HitTarget> | null) {
+    if (lifecycle.signal.aborted) return;
+    motions.delete("highlight");
+    highlighted?.setHighlight?.(null);
+    highlighted = feedback?.target;
+    if (!feedback) return;
+    const { target, result } = feedback;
+    target.setHighlight?.(result);
+    play("highlight", FEEDBACK_DURATION_MS, (t) => {
+      target.setHighlight?.(result, 1 - MathUtils.smoothstep(t, 0.35, 1));
+    });
+  }
+
   function correct(target: HitTarget) {
     if (lifecycle.signal.aborted || reduced || target.action.type !== "strike")
       return;
@@ -174,6 +198,7 @@ export function mountKitMotion(
     setReducedMotion,
     setHiHatState,
     strike,
+    setHighlight,
     correct,
     dispose: lifecycle.dispose,
   };

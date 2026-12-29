@@ -1,3 +1,4 @@
+import { addHighlight } from "./highlight.ts";
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -21,6 +22,7 @@ export function createDrum(radius: number, depth: number) {
   const headY = depth / 2 + 0.012;
   const headGeometry = createHeadGeometry(radius);
   headMaterial.vertexColors = true;
+  const playingRadius = radius - 0.02;
   const rimGeometry = new LatheGeometry(
     [
       new Vector2(radius + 0.018, -0.048),
@@ -28,14 +30,16 @@ export function createDrum(radius: number, depth: number) {
       new Vector2(radius + 0.025, 0.027),
       new Vector2(radius + 0.016, 0.04),
       new Vector2(radius - 0.012, 0.04),
-      new Vector2(radius - 0.02, 0.03),
-      new Vector2(radius - 0.02, -0.014),
+      new Vector2(playingRadius, 0.03),
+      new Vector2(playingRadius, -0.014),
     ],
     64,
   );
+  const head = part.mesh(headGeometry, headMaterial);
+  const setHighlight = addHighlight(part, head, playingRadius);
   for (const direction of [-1, 1]) {
     for (const mesh of [
-      part.mesh(headGeometry, headMaterial),
+      direction === 1 ? head : part.mesh(headGeometry, headMaterial),
       part.mesh(rimGeometry, rimMaterial),
     ]) {
       mesh.position.y = headY * direction;
@@ -65,7 +69,7 @@ export function createDrum(radius: number, depth: number) {
     new CylinderGeometry(radius * 0.94, radius * 0.94, 0.045, 48),
   );
   hitTarget.position.y = headY + 0.03;
-  return { ...part, hitTarget, shellMaterial };
+  return { ...part, hitTarget, setHighlight, shellMaterial };
 }
 
 function createHeadGeometry(radius: number) {

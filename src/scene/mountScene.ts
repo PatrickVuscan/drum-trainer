@@ -74,30 +74,29 @@ export function mountScene(
     container.append(announcement);
     lifecycle.addCleanup(() => announcement.remove());
 
-    const ring = document.createElement("div");
-    ring.className = "scene-feedback-ring";
-    ring.hidden = true;
     const message = document.createElement("span");
     message.className = "scene-feedback-message";
-    ring.append(message);
-    ring.setAttribute("aria-hidden", "true");
-    container.append(ring);
-    lifecycle.addCleanup(() => ring.remove());
+    message.hidden = true;
+    message.setAttribute("aria-hidden", "true");
+    container.append(message);
+    lifecycle.addCleanup(() => message.remove());
 
+    let additionalFeedback = false;
     const center = new Vector3();
     let feedback: PracticeFeedback<HitTarget> | null = null;
     function positionFeedback() {
-      if (!feedback) return;
+      message.hidden = !feedback || !additionalFeedback;
+      if (!feedback || message.hidden) return;
       feedback.target.mesh.getWorldPosition(center).project(camera);
-      ring.style.left = `${(center.x + 1) * 50}%`;
+      message.style.left = `${(center.x + 1) * 50}%`;
       // Prefer the outer edge, flipping inward when the message would clip.
       const x = ((center.x + 1) * container.clientWidth) / 2;
-      const clearance = message.offsetWidth + ring.offsetWidth / 2 + 6;
-      ring.classList.toggle(
+      const clearance = message.offsetWidth + 8;
+      message.classList.toggle(
         "scene-feedback-left",
         center.x < 0 ? x >= clearance : container.clientWidth - x < clearance,
       );
-      ring.style.top = `${(1 - center.y) * 50}%`;
+      message.style.top = `${(1 - center.y) * 50}%`;
     }
 
     let sized = false;
@@ -121,8 +120,8 @@ export function mountScene(
       }).dispose,
     );
 
-    const motion = mountKitMotion(scene, kit, () => {
-      renderer.shadowMap.needsUpdate = true;
+    const motion = mountKitMotion(scene, kit, (shadowsChanged) => {
+      if (shadowsChanged) renderer.shadowMap.needsUpdate = true;
       render();
     });
     lifecycle.addCleanup(motion.dispose);
@@ -163,7 +162,7 @@ export function mountScene(
       connectKitControls: controls.connect,
       setLabels: controls.setLabels,
       setAdditionalFeedback(this: void, visible: boolean) {
-        ring.classList.toggle("scene-feedback-additional", visible);
+        additionalFeedback = visible;
         positionFeedback();
       },
       setShellFinish(this: void, finish: ShellFinish) {
@@ -180,20 +179,19 @@ export function mountScene(
       },
       setFeedback(next: PracticeFeedback<HitTarget> | null) {
         if (lifecycle.signal.aborted || feedback === next) return;
+        motion.setHighlight(next);
         feedback = next;
         controls.setFeedbackTarget(next?.target);
-        ring.hidden = !feedback;
         if (feedback) {
-          ring.dataset.result = feedback.result;
           const correct = feedback.result === "correct";
           if (correct) motion.correct(feedback.target);
           const text = correct ? "Correct" : "Try again";
           message.textContent = `${correct ? "✓" : "✕"} ${text}`;
           announcement.replaceChildren(document.createTextNode(text));
-          positionFeedback();
         } else {
           announcement.replaceChildren();
         }
+        render();
       },
       dispose: lifecycle.dispose,
     };

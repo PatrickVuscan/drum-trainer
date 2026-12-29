@@ -101,3 +101,25 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   assert.equal(frames.size, 0);
   assert.equal(scene.children.length, 0);
 });
+
+test("highlights fade, reset on retry and cannot return after clearing", (t) => {
+  const { motion, target, advance, frames } = setup(t);
+  const snare = target("snare");
+  let strength;
+  snare.setHighlight = (result, value = 1) => {
+    strength = result ? value : 0;
+  };
+  motion.setHighlight({ target: snare, result: "wrong" });
+  assert.equal(strength, 1);
+  advance(700);
+  assert.ok(strength > 0 && strength < 1);
+  motion.setHighlight({ target: snare, result: "correct" });
+  assert.equal(strength, 1);
+  motion.setReducedMotion(true);
+  advance(700);
+  assert.ok(strength > 0 && strength < 1);
+  motion.setHighlight(null);
+  advance(100);
+  assert.equal(strength, 0);
+  assert.equal(frames.size, 0);
+});

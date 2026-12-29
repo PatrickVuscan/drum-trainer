@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene, Vector3 } from "three";
+import { Raycaster, Scene, Vector2, Vector3 } from "three";
 import { createKit } from "../src/scene/kit/createKit.ts";
 import { mountKitMotion } from "../src/scene/kitMotion.ts";
+
+import { createThroneCamera, frameKit } from "../src/scene/framing.ts";
 
 function setup(t) {
   const frames = new Map();
@@ -86,6 +88,7 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   const partial = hat.position.y;
   assert.ok(partial > 0 && toe() > down);
   motion.setReducedMotion(true);
+  assert.equal(scene.getObjectByName("drumsticks").visible, false);
   assert.ok(hat.position.y > partial);
   assert.equal(Math.abs(target("ride").mesh.rotation.x), 0);
   motion.setHiHatState("closed");
@@ -95,9 +98,63 @@ test("reduced motion finishes a pedal change immediately and cancels decorative 
   motion.correct(target("snare"));
   assert.equal(frames.size, 0);
   motion.setReducedMotion(false);
+  assert.equal(scene.getObjectByName("drumsticks").visible, true);
   motion.strike(target("kick"));
   assert.equal(frames.size, 1);
   motion.dispose();
   assert.equal(frames.size, 0);
   assert.equal(scene.children.length, 0);
+});
+
+test("first-person sticks reach the intended surface across layouts and return to rest", (t) => {
+  const { motion, kit, advance, target, scene, frames } = setup(t);
+  const camera = createThroneCamera();
+  const ray = new Raycaster();
+  const left = scene.getObjectByName("left-stick");
+  const right = scene.getObjectByName("right-stick");
+  const meshes = kit.hitTargets.map(({ mesh }) => mesh);
+  for (const aspect of [0.55, 1, 1.4, 2, 3]) {
+    frameKit(camera, kit.group, aspect);
+    motion.positionSticks(camera);
+    for (const stick of [left, right]) {
+      const tip = stick.position.clone().project(camera);
+      assert.ok(Math.abs(tip.x) < 1 && tip.y > -1 && tip.y < 0);
+      ray.setFromCamera(new Vector2(tip.x, tip.y), camera);
+      assert.equal(ray.intersectObjects(meshes, false).length, 0);
+    }
+    for (const id of [
+      "snare",
+      "tom-1",
+      "tom-2",
+      "tom-3",
+      "tom-4",
+      "hi-hat",
+      "ride",
+      "crash-1",
+      "crash-2",
+    ]) {
+      const piece = target(id);
+      const [active, idle] =
+        piece.mesh.getWorldPosition(new Vector3()).x < 0
+          ? [left, right]
+          : [right, left];
+      const rest = active.position.clone();
+      const other = idle.position.clone();
+      motion.correct(piece);
+      advance(117);
+      motion.positionSticks(camera);
+      const tip = active.position.clone().project(camera);
+      ray.setFromCamera(new Vector2(tip.x, tip.y), camera);
+      assert.equal(
+        ray.intersectObjects(meshes, false)[0]?.object === piece.mesh,
+        true,
+        id + " at " + aspect,
+      );
+      assert.deepEqual(idle.position, other);
+      advance(850);
+      motion.positionSticks(camera);
+      assert.deepEqual(active.position, rest);
+      assert.equal(frames.size, 0);
+    }
+  }
 });

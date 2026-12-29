@@ -1,39 +1,18 @@
-import { LatheGeometry, MathUtils, Vector2, Vector3, type Scene } from "three";
+import { MathUtils, Vector2, Vector3, type Scene } from "three";
 import { createLifecycle } from "../app/lifecycle.ts";
 import type { HiHatState } from "../domain/practiceNotes.ts";
 import type { createKit, HitTarget } from "./kit/createKit.ts";
-import { createPart } from "./kit/part.ts";
-
-function createStick() {
-  const part = createPart();
-  // Distance along the stick from the bead to the rounded butt.
-  const profile = [
-    new Vector2(0, 0),
-    new Vector2(0.022, 0.012),
-    new Vector2(0.024, 0.04),
-    new Vector2(0.014, 0.065),
-    new Vector2(0.029, 0.36),
-    new Vector2(0.029, 1.22),
-    new Vector2(0.022, 1.24),
-    new Vector2(0, 1.245),
-  ];
-  const wood = part.material(0xe9ac69);
-  wood.transparent = true;
-  const stick = part.mesh(new LatheGeometry(profile, 16), wood);
-  stick.castShadow = false;
-  stick.visible = false;
-  return { ...part, stick, wood };
-}
+import { createDrumsticks } from "./createDrumsticks.ts";
 
 export function mountKitMotion(
   scene: Scene,
   kit: ReturnType<typeof createKit>,
-  render: () => void,
+  render: (shadowsChanged: boolean) => void,
 ) {
   const lifecycle = createLifecycle();
-  const { group, stick, wood, dispose } = createStick();
-  scene.add(group);
-  lifecycle.addCleanup(dispose);
+  const sticks = createDrumsticks();
+  scene.add(sticks.group);
+  lifecycle.addCleanup(sticks.dispose);
   let reduced = false;
   const motions = new Map<
     HitTarget["id"] | "stick",
@@ -47,10 +26,12 @@ export function mountKitMotion(
   function tick(now: number) {
     frame = undefined;
     if (lifecycle.signal.aborted) return;
+    let shadowsChanged = false;
     for (const [id, update] of motions) {
+      if (id !== "stick") shadowsChanged = true;
       if (!update(now)) motions.delete(id);
     }
-    render();
+    render(shadowsChanged);
     if (motions.size) frame = requestAnimationFrame(tick);
   }
 
@@ -76,12 +57,14 @@ export function mountKitMotion(
   lifecycle.addCleanup(cancel);
 
   function setReducedMotion(enabled: boolean) {
-    if (lifecycle.signal.aborted) return;
+    if (lifecycle.signal.aborted || reduced === enabled) return;
     reduced = enabled;
-    if (!reduced || !motions.size) return;
-    for (const finish of motions.values()) finish(Infinity);
-    cancel();
-    render();
+    sticks.group.visible = !enabled;
+    if (enabled) {
+      for (const finish of motions.values()) finish(Infinity);
+      cancel();
+    }
+    render(true);
   }
 
   function setHiHatState(state: HiHatState) {
@@ -93,7 +76,7 @@ export function mountKitMotion(
     if (reduced) {
       lift = end;
       kit.setHiHatState(state);
-      render();
+      render(true);
       return;
     }
     const start = lift;
@@ -147,30 +130,12 @@ export function mountKitMotion(
       return;
     const id = target.action.pieceId;
     if (id === "kick") return;
-    const tip = new Vector3();
-    const direction = new Vector3();
-    const up = new Vector3(0, 1, 0);
     const cymbal = kit.cymbals.has(id);
-    const side = target.mesh.getWorldPosition(tip).x < 0 ? 1 : -1;
-    // Keep contact close to the sound, then let the rebound fill the feedback interval.
-    const duration = 900;
-    const contact = 54 / duration;
-    play("stick", duration, (t) => {
-      stick.visible = t < 1;
-      wood.opacity = 1 - MathUtils.smoothstep(t, 0.7, 1);
-      const bounce =
-        t < contact
-          ? 1 - t / contact
-          : Math.sin((((t - contact) / (1 - contact)) * Math.PI) / 2);
-      tip.set(0, cymbal ? 0.025 : 0, cymbal ? 0.4 : 0.06);
-      stick.position.copy(target.mesh.localToWorld(tip));
-      stick.position.y += 0.45 * bounce;
-      direction.set(side * 0.95, 0.44 - bounce * 0.38, 0.8).normalize();
-      stick.quaternion.setFromUnitVectors(up, direction);
-    });
+    play("stick", 900, (t) => sticks.pose(target, cymbal, t));
   }
 
   return {
+    positionSticks: sticks.position,
     setReducedMotion,
     setHiHatState,
     strike,

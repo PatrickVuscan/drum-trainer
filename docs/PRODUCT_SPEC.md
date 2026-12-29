@@ -96,7 +96,7 @@ Place the ring on the struck piece or pedal; do not recolor pieces. Tune the 1-s
 
 ## Optional, only after the above works
 
-- Floating drumsticks that animate a hit on a correct answer (a pedal movement for kick).
+- Two first-person sticks rest at the lower corners. On a correct answer, one reaches toward the playing surface and rebounds. Kick uses the pedal. Reduce motion hides both sticks.
 
 ## Not in v1
 

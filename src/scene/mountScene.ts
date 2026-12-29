@@ -104,6 +104,7 @@ export function mountScene(
     function render() {
       if (lifecycle.signal.aborted || !sized) return;
       try {
+        motion.positionSticks(camera);
         renderer.render(scene, camera);
         controls.position();
         positionFeedback();
@@ -121,8 +122,8 @@ export function mountScene(
       }).dispose,
     );
 
-    const motion = mountKitMotion(scene, kit, () => {
-      renderer.shadowMap.needsUpdate = true;
+    const motion = mountKitMotion(scene, kit, (shadowsChanged) => {
+      if (shadowsChanged) renderer.shadowMap.needsUpdate = true;
       render();
     });
     lifecycle.addCleanup(motion.dispose);

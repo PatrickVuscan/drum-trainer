@@ -112,6 +112,8 @@ See [MDN's Web Audio best practices](https://developer.mozilla.org/en-US/docs/We
 
 ## Hosting and security
 
+Vite preloads separate Three.js and VexFlow chunks. Both are needed for readiness, so lazy imports would delay discovery. Serve hashed assets with long-lived immutable caching and revalidate HTML so app updates can reuse unchanged libraries.
+
 - Deploy only built output. Keep secrets out of client code, `VITE_*` variables and `public/`; these are shipped to browsers. See [Vite environment guidance](https://vite.dev/guide/env-and-mode).
 - Keep the dev server on localhost and use deployed HTTPS previews for device testing. Use static hosting for production.
 - Serve assets from our own origin where practical, with restrictive security headers including a content security policy. Verify headers and asset loading on the deployed site.

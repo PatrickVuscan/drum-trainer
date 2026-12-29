@@ -20,3 +20,12 @@ export const SAMPLES: Record<PracticeNoteId, SampleDefinition> = {
   "crash-1": { url: "audio/crash-1.flac", gain: 0.7 },
   "crash-2": { url: "audio/crash-2.flac", gain: 0.7 },
 };
+
+export function resolveSamples(baseUrl: string): typeof SAMPLES {
+  return Object.fromEntries(
+    Object.entries(SAMPLES).map(([id, sample]) => [
+      id,
+      { ...sample, url: `${baseUrl}${sample.url}` },
+    ]),
+  ) as typeof SAMPLES;
+}

@@ -1,12 +1,14 @@
 import { createPractice } from "../practice/createPractice.ts";
-import type { PracticeNote } from "../domain/practiceNotes.ts";
+import type { HiHatState, PracticeNote } from "../domain/practiceNotes.ts";
 import type { HitTarget } from "../scene/kit/createKit.ts";
 import { mountPointerPicking } from "../input/pointerPicking.ts";
 import "./app.css";
 import { showLoadingStatus } from "../loading/status.ts";
 import { mountNotationView } from "../notation/mountNotationView.ts";
 import { createLifecycle } from "./lifecycle.ts";
-import { mountAudioPrototype } from "../audio/prototype.ts";
+import { createDrumAudio } from "../audio/audio.ts";
+import { resolveSamples } from "../audio/samples.ts";
+import { mountSoundControl } from "../ui/soundControl.ts";
 import { mountFinishSelector } from "../ui/finishSelector.ts";
 import { mountScene } from "../scene/mountScene.ts";
 import { createLogger } from "../lib/logger.ts";
@@ -21,8 +23,7 @@ export function startApp(): App {
   if (!status) {
     throw new Error("The application loading status is missing.");
   }
-  const audioContainer =
-    document.querySelector<HTMLElement>("#audio-prototype");
+  const audioContainer = document.querySelector<HTMLElement>("#sound-control");
   if (!audioContainer) throw new Error("The audio container is missing.");
   const notationContainer = document.querySelector<HTMLElement>("#notation");
   if (!notationContainer) throw new Error("The notation container is missing.");
@@ -37,8 +38,9 @@ export function startApp(): App {
 
   const lifecycle = createLifecycle();
   try {
-    const audio = mountAudioPrototype(audioContainer);
-    lifecycle.addCleanup(() => audio.dispose());
+    const audio = createDrumAudio(resolveSamples(import.meta.env.BASE_URL));
+    lifecycle.addCleanup(audio.dispose);
+    lifecycle.addCleanup(mountSoundControl(audioContainer, audio).dispose);
 
     let scene: ReturnType<typeof mountScene>;
     try {
@@ -65,9 +67,15 @@ export function startApp(): App {
         if (lifecycle.signal.aborted) return;
 
         let displayedNote: PracticeNote | undefined;
-        let displayedHiHat = "closed";
+        let displayedHiHat: HiHatState = "closed";
         const practice = createPractice<HitTarget>(
           ({ note, hiHatState, feedback }) => {
+            if (
+              (displayedNote && note !== displayedNote) ||
+              (displayedHiHat === "open" && hiHatState === "closed")
+            ) {
+              audio.chokeHiHat();
+            }
             if (note !== displayedNote) {
               notation.showNote(note);
               displayedNote = note;
@@ -88,7 +96,13 @@ export function startApp(): App {
           (target) => {
             const { action } = target;
             if (action.type === "toggle-hi-hat") practice.toggleHiHat();
-            else practice.strike(action.pieceId, target);
+            else {
+              const { pieceId } = action;
+              audio.strike(
+                pieceId === "hi-hat" ? `hi-hat-${displayedHiHat}` : pieceId,
+              );
+              practice.strike(pieceId, target);
+            }
           },
         );
         lifecycle.addCleanup(picking.dispose);

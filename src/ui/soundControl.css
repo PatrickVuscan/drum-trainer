@@ -1,0 +1,20 @@
+.sound-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  font-size: var(--font-size-small);
+}
+
+.sound-control button {
+  font: inherit;
+  color: inherit;
+  background: #10171e;
+  border: 1px solid #ffffff70;
+  border-radius: 2rem;
+  padding: 0.35rem 0.8rem;
+}
+
+.sound-control [role="status"] {
+  color: var(--color-text-muted);
+}

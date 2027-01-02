@@ -123,3 +123,9 @@ Vite preloads separate Three.js and VexFlow chunks. Both are needed for readines
 - Record asset sources, licences, redistribution rights and required credits.
 - Use a separate hosting project and specific DNS record; remove the record when retiring it. Protect code, hosting and DNS accounts with two-factor authentication.
 - Review security again before adding a backend.
+
+## Search and link previews
+
+The canonical URL and Open Graph metadata live in `index.html`. Vite copies `public/robots.txt`, `public/sitemap.xml` and the kit screenshot at `public/og.png` into the build. Keep their production URLs consistent. To refresh the screenshot, capture the app at 1200 × 630 with the staff and full kit visible.
+
+After deploying, run URL Inspection’s live test for the homepage and submit `sitemap.xml` in [Google Search Console](https://search.google.com/search-console). Vercel can challenge plain HTTP clients while allowing verified Googlebot traffic. Use the live test to check Google’s access. [Vercel Bot Management](https://vercel.com/docs/bot-management)
